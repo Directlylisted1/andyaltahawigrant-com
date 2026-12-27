@@ -1,0 +1,935 @@
+# Builds the static andyaltahawigrant.com from content/*.html + tools/meta.json.
+# Output goes to site/ and is what Render publishes.
+#   python tools/build.py
+import io, json, os, re, shutil, datetime
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(ROOT, "site")
+CONTENT = os.path.join(ROOT, "content")
+TOOLS = os.path.join(ROOT, "tools")
+THEME_IMG = r"C:\httpsandyaltahawigrant.com\altahawi-grant\assets\img"
+
+DOMAIN = "https://andyaltahawigrant.com"
+YEAR = datetime.date.today().year
+SITE_NAME = "The Andy Altahawi Grant"
+
+META = json.load(io.open(os.path.join(TOOLS, "meta.json"), encoding="utf-8"))
+KEYWORDS = [k for k in io.open(os.path.join(TOOLS, "keywords.txt"), encoding="utf-8").read().splitlines() if k.strip()]
+KW = ", ".join(KEYWORDS)
+
+WA_TEXT = "Hello%2C%20I%20would%20like%20to%20ask%20about%20the%20Andy%20Altahawi%20Grant."
+WA = "https://wa.me/19495292500?text=" + WA_TEXT
+EMAIL = "info@directlylisted.com"
+
+# Order matters: this drives the footer menu, the XML sitemap and QA.
+PAGES = ["", "about", "giving", "founder", "legal-practice", "banking-history",
+         "practice-today", "credentials", "gallery", "sec-comments", "sitemap",
+         "terms", "contact"]
+
+NAV = [("/about/", "The grant"), ("/giving/", "Giving"), ("/founder/", "Founder"),
+       ("/gallery/", "Gallery"), ("/contact/", "Contact")]
+
+FOOTER_GRANT = [("/about/", "About the Grant"), ("/giving/", "Areas of Giving"),
+                ("/terms/", "Terms and Disclosures"), ("/contact/", "Contact")]
+FOOTER_FOUNDER = [("/founder/", "Andy Altahawi"),
+                  ("/legal-practice/", "International Legal Practice"),
+                  ("/banking-history/", "Investment Banking History"),
+                  ("/practice-today/", "The Practice Today"),
+                  ("/credentials/", "Credentials and Record"),
+                  ("/sec-comments/", "Public SEC Comments"),
+                  ("/gallery/", "Gallery")]
+
+# The mark: an open doorway on a threshold. The site's own idea is that every
+# door of the founder's career was opened by someone else first.
+LOGO = ('<svg class="mark" viewBox="0 0 34 36" fill="none" aria-hidden="true">'
+        '<path d="M4.5 32.5V15a12.5 12.5 0 0 1 25 0v17.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+        '<path d="M12 32.5V23.5a5 5 0 0 1 10 0v9" stroke="var(--brass)" stroke-width="2.4" stroke-linecap="round"/>'
+        '<path d="M1.5 33.5h31" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>'
+        '</svg>')
+
+ARROW = ('<svg class="arw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+         'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>')
+
+WA_ICON = ('<svg viewBox="0 0 32 32" width="26" height="26" fill="currentColor" aria-hidden="true">'
+           '<path d="M16.004 3.2c-7.06 0-12.8 5.74-12.8 12.8 0 2.26.59 4.46 1.71 6.4L3.2 28.8l6.58-1.67a12.74 12.74 0 0 0 6.22 1.6h.01c7.06 0 12.79-5.74 12.79-12.8 0-3.42-1.33-6.63-3.75-9.05a12.72 12.72 0 0 0-9.05-3.68zm0 23.36h-.01a10.6 10.6 0 0 1-5.4-1.48l-.39-.23-4.02 1.02 1.07-3.92-.25-.4a10.55 10.55 0 0 1-1.63-5.65c0-5.86 4.77-10.63 10.64-10.63 2.84 0 5.51 1.11 7.52 3.12a10.57 10.57 0 0 1 3.11 7.52c0 5.87-4.77 10.65-10.64 10.65zm5.83-7.97c-.32-.16-1.89-.93-2.18-1.04-.29-.11-.5-.16-.72.16-.21.32-.82 1.04-1.01 1.25-.19.21-.37.24-.69.08-.32-.16-1.35-.5-2.57-1.59-.95-.85-1.59-1.9-1.78-2.22-.19-.32-.02-.49.14-.65.14-.14.32-.37.48-.56.16-.19.21-.32.32-.53.11-.21.05-.4-.03-.56-.08-.16-.72-1.73-.98-2.37-.26-.62-.52-.54-.72-.55l-.61-.01c-.21 0-.56.08-.85.4-.29.32-1.12 1.09-1.12 2.66 0 1.57 1.14 3.08 1.3 3.29.16.21 2.25 3.44 5.45 4.82.76.33 1.36.53 1.82.67.77.24 1.46.21 2.01.13.61-.09 1.89-.77 2.16-1.52.27-.75.27-1.38.19-1.52-.08-.13-.29-.21-.61-.37z"/></svg>')
+
+MAIL_ICON = ('<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" '
+             'stroke-width="1.8" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/>'
+             '<path d="M3 7l9 6.5L21 7"/></svg>')
+
+
+def url_for(slug):
+    return "/" if slug == "" else "/" + slug + "/"
+
+
+def title_for(slug):
+    key = "home" if slug == "" else slug
+    return META[key]["title"]
+
+
+def desc_for(slug):
+    key = "home" if slug == "" else slug
+    return META[key]["description"]
+
+
+# ---------------------------------------------------------------- head / chrome
+
+def json_ld(slug):
+    graph = [
+        {"@type": "WebSite", "@id": DOMAIN + "/#website", "url": DOMAIN + "/",
+         "name": SITE_NAME, "keywords": KW,
+         "publisher": {"@id": DOMAIN + "/#grant"}},
+        {"@type": "Person", "@id": "https://andyaltahawi.com/#andy-altahawi",
+         "name": "Andy Altahawi",
+         "jobTitle": "Founder (International Attorney, non-U.S.; Listing Advisor)",
+         "description": ("International attorney since 1988 and investment banker since 1994; "
+                         "Senior Vice President of investment banking at Prudential Securities "
+                         "(1994 to 1998); founder of Adamson Brothers, an SEC- and FINRA-registered "
+                         "broker-dealer (1998 to 2007); today an advisor to companies listing on "
+                         "NASDAQ and NYSE, with U.S. legal matters handled in co-counsel with "
+                         "U.S.-admitted attorneys."),
+         "alumniOf": [{"@type": "CollegeOrUniversity", "name": "Cairo University Law School"},
+                      {"@type": "CollegeOrUniversity", "name": "University of Szeged"}],
+         "knowsAbout": ["grant making", "education grants", "legal access grants", "philanthropy",
+                        "student scholarships", "financial literacy education",
+                        "international legal practice", "international commercial arbitration",
+                        "cross-border mergers and acquisitions", "public international law",
+                        "investment banking history", "Adamson Brothers broker-dealer",
+                        "listing advisory", "NASDAQ direct listing", "NYSE direct listing",
+                        "direct exchange listing", "issuer-driven offerings",
+                        "Regulation A+ issuer-driven offerings",
+                        "co-counsel with U.S.-admitted attorneys"],
+         "url": DOMAIN + "/founder/",
+         "image": DOMAIN + "/img/gallery/andy-altahawi-boardroom-portrait.jpg",
+         "sameAs": ["https://x.com/andyaltahawi", "https://andyaltahawi.com"]},
+        {"@type": "Organization", "@id": DOMAIN + "/#grant", "name": SITE_NAME,
+         "description": ("A grant-making initiative in formation, organized by Andy Altahawi to make "
+                         "direct grants in education, legal access, and economic opportunity. It has "
+                         "not yet been formed as a legal entity, is not a tax-exempt organization, and "
+                         "accepts no donations; grant applications are not yet open."),
+         "url": DOMAIN + "/", "logo": DOMAIN + "/img/og.png", "image": DOMAIN + "/img/og.png",
+         "email": EMAIL, "telephone": "+1-949-529-2500",
+         "founder": {"@id": "https://andyaltahawi.com/#andy-altahawi"}},
+    ]
+    if slug not in ("", "sitemap"):
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": DOMAIN + "/"},
+            {"@type": "ListItem", "position": 2, "name": title_for(slug), "item": DOMAIN + url_for(slug)},
+        ]})
+    return json.dumps({"@context": "https://schema.org", "@graph": graph},
+                      ensure_ascii=False, separators=(",", ":"))
+
+
+def head(slug):
+    key = "home" if slug == "" else slug
+    title = SITE_NAME if slug == "" else title_for(slug) + " | " + SITE_NAME
+    desc = desc_for(slug)
+    canonical = META[key].get("canonical") or (DOMAIN + url_for(slug))
+    return """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#faf8f4">
+<title>__TITLE__</title>
+<meta name="description" content="__DESC__">
+<meta name="keywords" content="__KW__">
+<link rel="canonical" href="__CANON__">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="__SITE__">
+<meta property="og:title" content="__TITLE__">
+<meta property="og:description" content="__DESC__">
+<meta property="og:url" content="__CANON__">
+<meta property="og:image" content="__DOMAIN__/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="__TITLE__">
+<meta name="twitter:description" content="__DESC__">
+<meta name="twitter:image" content="__DOMAIN__/img/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/img/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="/css/site.css">
+<script type="application/ld+json">__JSONLD__</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+""".replace("__TITLE__", esc(title)).replace("__DESC__", esc(desc)).replace("__KW__", esc(KW)) \
+   .replace("__CANON__", canonical).replace("__SITE__", SITE_NAME) \
+   .replace("__DOMAIN__", DOMAIN).replace("__JSONLD__", json_ld(slug))
+
+
+def esc(s):
+    return (s or "").replace("&", "&amp;").replace('"', "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def header(slug):
+    here = url_for(slug)
+    links = "".join(
+        '<a href="%s"%s>%s</a>' % (href, ' class="on" aria-current="page"' if href == here else "", label)
+        for href, label in NAV)
+    return """<header class="site-head" id="head">
+  <div class="wrap bar">
+    <a class="brand" href="/" aria-label="__SITE__, home">__LOGO__<span class="brand-text"><b>Andy Altahawi</b><i>Grant</i></span></a>
+    <nav class="nav" aria-label="Primary">__LINKS__</nav>
+    <a class="btn btn-sm" href="/contact/">Get in touch</a>
+    <button class="burger" id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="drawer">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <nav class="drawer" id="drawer" aria-label="Mobile">__LINKS__<a href="/sitemap/">Sitemap</a></nav>
+</header>
+<main id="main">
+""".replace("__SITE__", SITE_NAME).replace("__LOGO__", LOGO).replace("__LINKS__", links)
+
+
+def footer():
+    def ul(items):
+        return "".join('<li><a href="%s">%s</a></li>' % (h, t) for h, t in items)
+    return """</main>
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-about">
+        <div class="foot-brand">__LOGO__<span>__SITE__</span></div>
+        <p>A grant-making initiative being organized by Andy Altahawi to support education, legal access, and opportunity in the fields his own career was built in: an international legal practice since 1988, investment banking at Prudential Securities from 1994, his own SEC- and FINRA-registered investment bank, Adamson Brothers, from 1998 to 2007, and the listing advisory practice he leads today.</p>
+        <div class="foot-cta">
+          <a class="btn btn-wa" href="__WA__" target="_blank" rel="noopener">__WAI__ WhatsApp +1 949-529-2500</a>
+          <a class="btn btn-ghost" href="mailto:__EMAIL__">__EMAIL__</a>
+        </div>
+      </div>
+      <div><h4>The Grant</h4><ul>__G__</ul></div>
+      <div><h4>The Founder</h4><ul>__F__</ul></div>
+      <div><h4>Elsewhere</h4><ul>
+        <li><a href="https://andyaltahawi.com" rel="noopener">andyaltahawi.com</a></li>
+        <li><a href="https://andyaltahawi.com/record/" rel="noopener">Record and regulatory history</a></li>
+        <li><a href="https://www.directlylisted.com" rel="noopener">directlylisted.com</a></li>
+        <li><a href="/sitemap/">Sitemap</a></li>
+      </ul></div>
+    </div>
+    <div class="foot-legal">
+      <strong>Important disclosures:</strong> The Andy Altahawi Grant is in formation and has not yet been formed or incorporated as a legal entity; it is not a tax-exempt organization under Section 501(c)(3) of the Internal Revenue Code or any equivalent law. No donations or contributions are solicited or accepted through this website, no contribution is tax-deductible, and no grant program described here is open for application until formation is complete and announced on this site. Andy Altahawi is an international non-U.S. attorney; he is neither a registered broker-dealer, investment advisor, nor funding portal, and any matter touching on U.S. law is handled in coordination with U.S.-admitted attorneys. References to his investment banking career and to the broker-dealer operations of Adamson Brothers (1998 to 2007) are historical. All securities offerings referred to on this site are issuer-directed offerings, conducted and controlled by the issuer. Nothing on this website constitutes legal, investment, or tax advice, an offer to sell securities, or a solicitation of an offer to buy securities. See the full <a href="/terms/">Terms and Disclosures</a>.
+    </div>
+    <div class="foot-copy">
+      <span>&copy; __YEAR__ __SITE__ (in formation). All rights reserved.</span>
+      <nav aria-label="Footer"><a href="/gallery/">Gallery</a><a href="/sitemap/">Sitemap</a><a href="https://andyaltahawi.com/record/" rel="noopener">Founder&rsquo;s record</a></nav>
+    </div>
+  </div>
+</footer>
+<div class="floats">
+  <a class="float mail" href="mailto:__EMAIL__" aria-label="Email __EMAIL__">__MAILI__</a>
+  <a class="float wa" href="__WA__" target="_blank" rel="noopener" aria-label="WhatsApp +1 949-529-2500">__WAI__</a>
+</div>
+<script src="/js/site.js" defer></script>
+</body>
+</html>
+""".replace("__LOGO__", LOGO).replace("__SITE__", SITE_NAME).replace("__WA__", WA) \
+   .replace("__WAI__", WA_ICON).replace("__MAILI__", MAIL_ICON).replace("__EMAIL__", EMAIL) \
+   .replace("__G__", ul(FOOTER_GRANT)).replace("__F__", ul(FOOTER_FOUNDER)).replace("__YEAR__", str(YEAR))
+
+
+# ---------------------------------------------------------------- page bodies
+
+def fix_paths(html):
+    html = html.replace("/wp-content/themes/altahawi-grant/assets/img/", "/img/")
+    return html
+
+
+KICKER = {
+    "about": "The grant", "giving": "The programs in preparation",
+    "founder": "The founder", "legal-practice": "The founder",
+    "banking-history": "The founder", "practice-today": "The founder",
+    "credentials": "The founder", "sec-comments": "The founder",
+    "gallery": "Andy Altahawi", "sitemap": "Every page",
+    "terms": "Legal", "contact": "We read every message",
+}
+
+
+def page_hero(slug):
+    return ('<section class="phero"><div class="wrap">'
+            '<span class="kicker">%s</span><h1>%s</h1></div></section>'
+            % (KICKER.get(slug, SITE_NAME), esc(title_for(slug))))
+
+
+def article(slug):
+    body = fix_paths(io.open(os.path.join(CONTENT, slug + ".html"), encoding="utf-8").read())
+    extra = ""
+    if slug == "contact":
+        extra = contact_form()
+    cls = " wide" if slug in ("gallery", "contact") else ""
+    return (page_hero(slug) +
+            '<section class="pbody"><div class="wrap%s"><article class="prose reveal">%s</article>%s</div></section>'
+            % (cls, body, extra))
+
+
+def contact_form():
+    return """<div class="contact-grid">
+  <form class="cform reveal" id="cform">
+    <div class="row">
+      <label>First name<input type="text" name="first" required autocomplete="given-name"></label>
+      <label>Last name<input type="text" name="last" autocomplete="family-name"></label>
+    </div>
+    <div class="row">
+      <label>Email<input type="email" name="email" required autocomplete="email"></label>
+      <label>Phone or WhatsApp<input type="tel" name="phone" autocomplete="tel"></label>
+    </div>
+    <label>I am writing as a
+      <input type="text" name="topic" placeholder="Student, university, legal aid clinic, community program, other">
+    </label>
+    <label>Your message<textarea name="message" rows="6" required></textarea></label>
+    <button class="btn btn-primary" type="submit">Send message __ARW__</button>
+    <p class="note">This form opens your own email client with the message ready to send to __EMAIL__. Nothing is stored on this website.</p>
+  </form>
+  <aside class="cside reveal">
+    <div class="card">
+      <h3>Direct lines</h3>
+      <p><a href="mailto:__EMAIL__">__EMAIL__</a><br><a href="__WA__" target="_blank" rel="noopener">WhatsApp +1 949-529-2500</a></p>
+    </div>
+    <div class="card">
+      <h3>For students</h3>
+      <p>Grant applications are not open yet. You are still welcome to introduce yourself: what you study, where, and what you hope to do with it.</p>
+    </div>
+    <div class="card">
+      <h3>For clinics and programs</h3>
+      <p>Legal aid clinics, law-school clinical programs, financial-literacy educators, and enterprise-training organizations are invited to open a conversation ahead of formation.</p>
+    </div>
+    <div class="card">
+      <h3>Due diligence</h3>
+      <p>The founder&rsquo;s professional and regulatory record is published in full at <a href="https://andyaltahawi.com/record/" rel="noopener">andyaltahawi.com/record</a>.</p>
+    </div>
+  </aside>
+</div>""".replace("__EMAIL__", EMAIL).replace("__WA__", WA).replace("__ARW__", ARROW)
+
+
+MILESTONES = [
+    ("1986", "The law", "Bachelor of Civil Law, Cairo University Law School. Bar admission follows in 1988."),
+    ("1994", "Wall Street", "Senior Vice President, Investment Banking, Prudential Securities, through 1998."),
+    ("1998", "Adamson Brothers", "His own SEC- and FINRA-registered broker-dealer, CRD&nbsp;#46684. Operations to 2007, complaint-free."),
+    ("Today", "Listing advisory", "Companies entering NASDAQ and NYSE, and a grant in formation."),
+]
+
+AREAS = [
+    ("Area I", "Education Grants",
+     "Direct tuition and study grants for students of law, finance, and the capital markets, with particular attention to first-generation and cross-border students: the ones with the talent and none of the introductions. Named award families are planned in law, in finance, and for scholars whose studies span more than one legal system.",
+     '<path d="M16 5l13 5-13 5-13-5z"/><path d="M16 15v5M26 12v8"/><path d="M7 22v3c0 2 4 4 9 4s9-2 9-4v-3"/>'),
+    ("Area II", "Legal Access Grants",
+     "Support for legal aid clinics, pro bono programs, and law-school clinical education: the places where people who cannot afford a lawyer still get one. A career built inside the law carries an obvious debt to the parts of it that operate without a fee.",
+     '<path d="M16 4v24M9 28h14"/><path d="M16 9L6 21M16 9l10 12"/><path d="M2 21h8a4 4 0 0 1-8 0zM22 21h8a4 4 0 0 1-8 0z"/>'),
+    ("Area III", "Opportunity and Enterprise Grants",
+     "Financial-literacy programs, entrepreneurship training, and small-enterprise support in communities that never get near a capital market: teaching what capital is, how an issuer-driven offering actually works, and how a business is built to survive the answer.",
+     '<circle cx="16" cy="16" r="11"/><ellipse cx="16" cy="16" rx="11" ry="4.6"/><ellipse cx="16" cy="16" rx="4.6" ry="11"/>'),
+]
+
+CHAPTERS = [
+    ("I", "International Legal Practice", "Since 1988",
+     "Law degree from Cairo University Law School in 1986; admitted to the bar in 1988 as a Supreme Court attorney, with reciprocal admissions in additional jurisdictions. Cross-border corporate structuring, international commercial arbitration, and board-level governance counsel, with U.S. matters handled in co-counsel with U.S.-admitted attorneys."),
+    ("II", "Investment Banking", "1994 to 2007",
+     "Senior Vice President in investment banking at Prudential Securities from 1994 to 1998, then founder of Adamson Brothers, an SEC- and FINRA-registered broker-dealer (CRD&nbsp;#46684) that operated from 1998 to 2007 in trading, market making, and corporate finance, and was never the subject of a customer complaint or a FINRA or NASD citation."),
+    ("III", "The Practice Today", "Today",
+     "Listing advisory and consultancy: companies entering NASDAQ and NYSE by direct exchange listing, and preparation for Regulation A+ and registered issuer-driven offerings, listing readiness, and cross-border structuring for international issuers. This is the work intended to fund the grant."),
+]
+
+TIMELINE = [
+    ("1986", "Law degree, Cairo University Law School. Bar admission follows in 1988; later a Ph.D. in finance from the University of Szeged."),
+    ("1994", "Enters the U.S. securities industry as Senior Vice President, Investment Banking, Prudential Securities, through 1998."),
+    ("1998", "Founds Adamson Brothers, an SEC- and FINRA-registered broker-dealer. Broker-dealer operations run to 2007."),
+    ("Today", "Listing advisory for companies entering NASDAQ and NYSE, and a grant-making initiative in formation."),
+]
+
+STRIP = [
+    ("andy-altahawi-boardroom-portrait.jpg", "Andy Altahawi"),
+    ("andy-altahawi-nyse-opening-bell.jpg", "Andy Altahawi at the NYSE opening bell"),
+    ("andy-altahawi-nasdaq-marketsite.jpg", "Andy Altahawi at the NASDAQ MarketSite"),
+    ("andy-altahawi-dubai-office.jpg", "Andy Altahawi in his Dubai office"),
+    ("andy-altahawi-wall-street.jpg", "Andy Altahawi on Wall Street"),
+    ("andy-altahawi-nyse-office.jpg", "Andy Altahawi above the Exchange"),
+    ("andy-altahawi-conference-room.jpg", "Andy Altahawi in conference"),
+    ("andy-altahawi-executive-desk.jpg", "Andy Altahawi, Manhattan evening"),
+]
+
+
+def home():
+    ms = "".join(
+        '<li class="ms reveal" style="--d:%dms"><span class="ms-y">%s</span><div><b>%s</b><span>%s</span></div></li>'
+        % (90 + i * 70, y, t, d) for i, (y, t, d) in enumerate(MILESTONES))
+    areas = "".join(
+        '<article class="area reveal" style="--d:%dms"><div class="area-ico">'
+        '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6" '
+        'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg></div>'
+        '<span class="tag">%s</span><h3>%s</h3><p>%s</p></article>'
+        % (i * 90, ico, tag, name, body) for i, (tag, name, body, ico) in enumerate(AREAS))
+    chapters = "".join(
+        '<article class="chap reveal" style="--d:%dms"><span class="chap-n">%s</span>'
+        '<h3>%s</h3><p>%s</p><a class="more" href="https://andyaltahawi.com/about/">%s %s</a></article>'
+        % (i * 90, n, name, body, when, ARROW) for i, (n, name, when, body) in enumerate(CHAPTERS))
+    tl = "".join(
+        '<li class="tl%s reveal" style="--d:%dms"><span class="tl-y">%s</span><p>%s</p></li>'
+        % (" now" if y == "Today" else "", i * 80, y, t) for i, (y, t) in enumerate(TIMELINE))
+    strip = "".join(
+        '<a href="/gallery/" aria-label="%s"><img src="/img/gallery/%s" alt="%s" loading="lazy" width="320" height="400"></a>'
+        % (esc(alt), f, esc(alt)) for f, alt in STRIP * 2)
+
+    return """<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <span class="pill reveal"><i></i> A grant-making initiative in formation</span>
+      <h1 class="reveal" style="--d:70ms">Four decades of law and capital markets, turned toward <em>the people who come next.</em></h1>
+      <p class="lead reveal" style="--d:140ms">Being organized to fund education, legal access, and economic opportunity: the three things that opened every door of its founder&rsquo;s career. That career is why the grant exists, and it is published here in full.</p>
+      <div class="cta-row reveal" style="--d:210ms">
+        <a class="btn btn-primary" href="/giving/">Explore the areas of giving __ARW__</a>
+        <a class="btn btn-ghost" href="/founder/">The founder&rsquo;s record</a>
+      </div>
+    </div>
+    <ul class="ms-list">__MS__</ul>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="shead reveal"><span class="kicker">The purpose</span><h2>Why the grant is <em>being built</em></h2></div>
+    <div class="statement reveal" style="--d:80ms">
+      <p class="st-lead">Every consequential door of a four-decade career, the law, Wall Street, an investment bank of his own, the world&rsquo;s exchanges, was opened first by <b>education, access, and someone willing to give a stranger a start.</b></p>
+      <div>
+        <p>The Andy Altahawi Grant is the deliberate version of that. It is being organized to make direct grants in three areas: education for students of law, finance, and the capital markets; access to competent legal representation for people and small enterprises who cannot buy it; and practical support for entrepreneurs and communities shut out of ordinary financial opportunity.</p>
+        <p>It is announced here before it is formed, with the founder&rsquo;s professional and regulatory record published alongside it, because an organization that intends to ask for anyone&rsquo;s trust should put its own history on the table first.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <div class="shead reveal"><span class="kicker">The programs in preparation</span><h2>Three areas of giving</h2>
+      <p class="lead">Each answers a specific obstacle the founder met, worked around, or watched others fail to clear. None is open for application yet.</p></div>
+    <div class="areas">__AREAS__</div>
+    <p class="mt reveal"><a class="btn btn-ghost" href="/giving/">Read the areas of giving in full __ARW__</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="shead reveal"><span class="kicker">The founder&rsquo;s professional background</span><h2>The record the grant is <em>built on</em></h2>
+      <p class="lead">Andy Altahawi&rsquo;s working life has run in two disciplines at once, international law and the U.S. capital markets, for four decades. His full biography and regulatory record are published at andyaltahawi.com.</p></div>
+    <div class="chaps">__CHAPS__</div>
+  </div>
+</section>
+
+<section class="band tint">
+  <div class="wrap">
+    <div class="shead reveal"><span class="kicker">Four decades in four dates</span><h2>The path, at a glance</h2></div>
+    <ol class="tline">__TL__</ol>
+    <p class="mt reveal"><a class="btn btn-ghost" href="https://andyaltahawi.com/about/">Credentials and record in detail __ARW__</a></p>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="shead reveal"><span class="kicker">Candor first</span><h2>A grant announced <em>before it is formed</em></h2></div>
+    <div class="candor reveal" style="--d:80ms">
+      <blockquote>An organization should begin the way it means to continue, in the open.<cite>Andy Altahawi</cite></blockquote>
+      <div>
+        <p>The Andy Altahawi Grant is published here while it is still being organized. It has not been formed as a legal entity, holds no tax exemption, accepts no donations, and has no application open. This site exists so that the purpose, the planned areas of giving, and the founder&rsquo;s complete history are on the record from day one.</p>
+        <p>That history includes a clean registered career: no customer complaints, and no FINRA or NASD citation against Adamson Brothers across a decade of operations. His professional and regulatory record, with the primary sources, is published at <a href="https://andyaltahawi.com/record/" rel="noopener">andyaltahawi.com/record</a>.</p>
+        <p class="mb0"><a class="btn btn-ghost" href="/terms/">Terms and disclosures</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band tint pb0">
+  <div class="wrap">
+    <div class="shead center reveal"><span class="kicker">Andy Altahawi</span><h2>The gallery</h2>
+      <p class="lead">In the places where the career happened: the New York Stock Exchange, the NASDAQ MarketSite in Times Square, the Dubai cross-border desk, and the city in between. Fifteen photographs, each captioned.</p></div>
+  </div>
+  <div class="marquee reveal"><div class="track">__STRIP__</div></div>
+  <div class="wrap center"><a class="btn btn-primary mt" href="/gallery/">View the gallery __ARW__</a></div>
+</section>
+
+<section class="cta-band">
+  <div class="wrap center">
+    <span class="kicker reveal">Follow the formation</span>
+    <h2 class="reveal" style="--d:70ms">Want to hear when <em>the grants open?</em></h2>
+    <p class="lead reveal" style="--d:140ms">Students, universities, legal aid organizations, and community programs are welcome to introduce themselves now. Every message is read, and every milestone of the formation will be announced here.</p>
+    <div class="cta-row center reveal" style="--d:210ms">
+      <a class="btn btn-primary" href="/contact/">Contact the grant __ARW__</a>
+      <a class="btn btn-wa" href="__WA__" target="_blank" rel="noopener">__WAI__ WhatsApp +1 949-529-2500</a>
+    </div>
+  </div>
+</section>
+""".replace("__MS__", ms).replace("__AREAS__", areas).replace("__CHAPS__", chapters) \
+   .replace("__TL__", tl).replace("__STRIP__", strip).replace("__ARW__", ARROW) \
+   .replace("__WA__", WA).replace("__WAI__", WA_ICON)
+
+
+def notfound():
+    return ('<section class="phero"><div class="wrap"><span class="kicker">404</span>'
+            '<h1>That page is not here</h1></div></section>'
+            '<section class="pbody"><div class="wrap"><article class="prose">'
+            '<p class="lead">The page you asked for does not exist on this site. '
+            'Everything that does is listed on the <a href="/sitemap/">sitemap</a>.</p>'
+            '<p><a class="btn btn-primary" href="/">Back to the home page ' + ARROW + '</a></p>'
+            '</article></div></section>')
+
+
+# ---------------------------------------------------------------- assets
+
+CSS = r"""
+:root{
+  --ivory:#faf8f4; --stone:#f1ece2; --line:#e3dccd; --line-soft:#eee7da;
+  --ink:#1b2420; --ink-soft:#5b665e; --ink-faint:#8a948c;
+  --green:#14532d; --green-dk:#0d3b1f; --green-lt:#e6efe8;
+  --brass:#a9762f; --brass-lt:#c89a52; --brass-pale:#f4ead8;
+  --r:14px; --r-lg:22px;
+  --shadow:0 1px 2px rgba(27,36,32,.05), 0 8px 24px -12px rgba(27,36,32,.16);
+  --shadow-lg:0 2px 4px rgba(27,36,32,.05), 0 24px 60px -24px rgba(27,36,32,.26);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --wrap:1440px;
+}
+@view-transition{navigation:auto}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--ivory);color:var(--ink);font:400 17px/1.7 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--green);text-decoration:none;transition:color .2s var(--ease)}
+a:hover{color:var(--brass)}
+h1,h2,h3,h4{font-family:Fraunces,Georgia,serif;font-weight:500;line-height:1.14;letter-spacing:-.015em;color:var(--ink)}
+em{font-style:italic;color:var(--green)}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+.wrap.wide{max-width:1640px}
+.center{text-align:center}
+.mt{margin-top:36px}
+.mb0{margin-bottom:0}
+.skip{position:absolute;left:-9999px;top:0;background:var(--green);color:#fff;padding:12px 18px;z-index:200;border-radius:0 0 var(--r) 0}
+.skip:focus{left:0;color:#fff}
+:focus-visible{outline:3px solid var(--brass);outline-offset:3px;border-radius:4px}
+
+/* header */
+.site-head{position:sticky;top:0;z-index:90;background:rgba(250,248,244,.82);
+  backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);
+  border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s}
+.site-head.stuck{border-bottom-color:var(--line);box-shadow:0 6px 20px -16px rgba(27,36,32,.4)}
+.bar{display:flex;align-items:center;gap:22px;min-height:76px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--green)}
+.mark{width:30px;height:32px;flex:none}
+.brand-text{display:flex;flex-direction:column;line-height:1.1}
+.brand-text b{font-family:Fraunces,serif;font-weight:600;font-size:19px;color:var(--ink);letter-spacing:-.01em}
+.brand-text i{font-style:normal;font-size:10.5px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--brass)}
+.nav{display:flex;gap:4px;margin-left:14px}
+.bar .btn-sm{margin-left:auto}
+.nav a{padding:9px 14px;border-radius:999px;font-size:15px;font-weight:500;color:var(--ink-soft)}
+.nav a:hover{color:var(--ink);background:var(--stone)}
+.nav a.on{color:var(--green);background:var(--green-lt)}
+.burger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px}
+.burger span{width:18px;height:2px;background:var(--ink);border-radius:2px;transition:transform .25s,opacity .2s}
+.burger[aria-expanded=true] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger[aria-expanded=true] span:nth-child(2){opacity:0}
+.burger[aria-expanded=true] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+.drawer{display:none;flex-direction:column;padding:10px 28px 22px;border-top:1px solid var(--line);background:var(--ivory)}
+.drawer.open{display:flex}
+.drawer a{padding:13px 2px;border-bottom:1px solid var(--line-soft);font-weight:500}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 24px;border-radius:999px;
+  font-size:15px;font-weight:600;border:1.5px solid transparent;cursor:pointer;
+  transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .2s,color .2s,border-color .2s}
+.btn .arw{width:17px;height:17px;transition:transform .25s var(--ease)}
+.btn:hover .arw{transform:translateX(3px)}
+.btn-primary{background:var(--green);color:#fff;box-shadow:var(--shadow)}
+.btn-primary:hover{background:var(--green-dk);color:#fff;transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.btn-ghost{border-color:var(--line);background:#fff;color:var(--ink)}
+.btn-ghost:hover{border-color:var(--green);color:var(--green);transform:translateY(-2px)}
+.btn-sm{padding:9px 18px;font-size:14.5px;background:var(--green);color:#fff}
+.btn-sm:hover{background:var(--green-dk);color:#fff}
+.btn-wa{background:#1f7a46;color:#fff}
+.btn-wa:hover{background:#176036;color:#fff;transform:translateY(-2px)}
+.btn-wa svg{width:19px;height:19px}
+
+/* hero */
+.hero{position:relative;padding:84px 0 92px;overflow:hidden}
+.hero-bg{position:absolute;inset:0;z-index:0;
+  background:radial-gradient(900px 460px at 18% 0%,rgba(20,83,45,.07),transparent 62%),
+             radial-gradient(760px 420px at 92% 18%,rgba(169,118,47,.10),transparent 64%);}
+.hero-in{position:relative;z-index:1;display:grid;grid-template-columns:1.06fr .94fr;gap:clamp(44px,5vw,88px);align-items:center}
+.pill{display:inline-flex;align-items:center;gap:9px;padding:7px 16px 7px 12px;border:1px solid var(--line);
+  border-radius:999px;background:#fff;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:24px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 0 rgba(169,118,47,.5);animation:ping 2.8s var(--ease) infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px rgba(169,118,47,0)}100%{box-shadow:0 0 0 0 rgba(169,118,47,0)}}
+.hero h1{font-size:clamp(38px,4.9vw,72px);margin-bottom:22px;max-width:15ch}
+.lead{font-size:17.5px;color:var(--ink-soft)}
+.hero .lead{max-width:34em;margin-bottom:32px}
+.cta-row{display:flex;gap:13px;flex-wrap:wrap}
+.cta-row.center{justify-content:center}
+
+/* milestone ledger */
+.ms-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.ms{display:grid;grid-template-columns:86px 1fr;gap:18px;align-items:start;padding:20px 22px;background:#fff;
+  border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .3s}
+.ms:hover{transform:translateX(6px);box-shadow:var(--shadow-lg);border-color:var(--brass-lt)}
+.ms-y{font-family:Fraunces,serif;font-size:27px;font-weight:600;color:var(--brass);line-height:1.1}
+.ms b{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.ms span{font-size:14px;color:var(--ink-soft);line-height:1.55}
+
+/* bands */
+.band{padding:94px 0}
+.band.tint{background:var(--stone);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)}
+.band.pb0{padding-bottom:0}
+.shead{max-width:70ch;margin-bottom:52px}
+.shead.center{margin-left:auto;margin-right:auto;text-align:center}
+.shead h2{font-size:clamp(31px,3.8vw,46px);margin-bottom:16px}
+.kicker{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--brass);margin-bottom:14px}
+
+/* statement */
+.statement{display:grid;grid-template-columns:1.02fr .98fr;gap:52px;padding:46px 48px;background:#fff;
+  border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);position:relative;overflow:hidden}
+.statement::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--green),var(--brass))}
+.st-lead{font-family:Fraunces,serif;font-size:clamp(21px,2.2vw,27px);line-height:1.38;color:var(--ink)}
+.st-lead b{font-weight:500;color:var(--green)}
+.statement p+p{margin-top:15px}
+.statement>div p{color:var(--ink-soft);font-size:16px}
+
+/* areas */
+.areas{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,1.8vw,30px)}
+.area{padding:34px 32px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .3s}
+.area:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--brass-lt)}
+.area-ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;margin-bottom:22px;
+  background:var(--green-lt);color:var(--green)}
+.area-ico svg{width:27px;height:27px}
+.tag{display:block;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);margin-bottom:7px}
+.area h3{font-size:23px;margin-bottom:11px}
+.area p{font-size:15.5px;color:var(--ink-soft)}
+
+/* chapters */
+.chaps{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,1.8vw,30px)}
+.chap{padding:34px 32px;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);
+  display:flex;flex-direction:column;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.chap:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.chap-n{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;margin-bottom:20px;
+  border:1.5px solid var(--brass-lt);color:var(--brass);font-family:Fraunces,serif;font-size:15px;background:var(--brass-pale)}
+.chap h3{font-size:22px;margin-bottom:11px}
+.chap p{font-size:15px;color:var(--ink-soft);margin-bottom:20px;flex:1}
+.more{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:7px;color:var(--green)}
+.more .arw{width:15px;height:15px;transition:transform .25s var(--ease)}
+.chap:hover .more .arw{transform:translateX(4px)}
+
+/* timeline */
+.tline{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;position:relative;padding-top:30px}
+.tline::before{content:"";position:absolute;top:36px;left:6px;right:6px;height:2px;
+  background:linear-gradient(90deg,var(--brass-lt),var(--line))}
+.tl{position:relative;padding-top:40px}
+.tl::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;
+  background:var(--ivory);border:2.5px solid var(--brass);transition:transform .3s var(--ease)}
+.tl:hover::before{transform:scale(1.3)}
+.tl.now::before{background:var(--green);border-color:var(--green)}
+.tl-y{font-family:Fraunces,serif;font-size:34px;font-weight:600;color:var(--ink);display:block;margin-bottom:9px}
+.tl.now .tl-y{color:var(--green)}
+.tl p{font-size:14.5px;color:var(--ink-soft)}
+.band.tint .tl::before{background:var(--stone)}
+
+/* candor */
+.candor{display:grid;grid-template-columns:.9fr 1.1fr;gap:52px;align-items:center;padding:46px 48px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.candor blockquote{font-family:Fraunces,serif;font-size:clamp(23px,2.5vw,31px);line-height:1.3;color:var(--ink);position:relative}
+.candor cite{display:block;margin-top:18px;font:600 11.5px/1 Inter,sans-serif;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--brass);font-style:normal}
+.candor p{color:var(--ink-soft);font-size:16px}
+.candor p+p{margin-top:15px}
+
+/* marquee */
+.marquee{overflow:hidden;margin-top:12px;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.track{display:flex;gap:18px;width:max-content;animation:slide 64s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.track a{display:block;width:clamp(200px,19vw,300px);flex:none;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:#fff}
+.track img{width:100%;height:clamp(250px,24vw,375px);object-fit:cover;transition:transform .6s var(--ease)}
+.track a:hover img{transform:scale(1.06)}
+
+/* cta band */
+.cta-band{padding:100px 0;background:linear-gradient(170deg,var(--green-dk),var(--green));color:#fff;position:relative;overflow:hidden}
+.cta-band::after{content:"";position:absolute;inset:0;background:radial-gradient(700px 320px at 80% 110%,rgba(201,154,82,.3),transparent 62%)}
+.cta-band .wrap{position:relative;z-index:1}
+.cta-band h2{color:#fff;font-size:clamp(31px,3.8vw,46px);margin-bottom:16px}
+.cta-band h2 em{color:var(--brass-lt)}
+.cta-band .kicker{color:var(--brass-lt)}
+.cta-band .lead{color:rgba(255,255,255,.82);max-width:620px;margin:0 auto 32px}
+.cta-band .btn-primary{background:#fff;color:var(--green-dk)}
+.cta-band .btn-primary:hover{background:var(--brass-lt);color:var(--green-dk)}
+
+/* inner pages */
+.phero{padding:clamp(48px,5vw,76px) 0 clamp(38px,3.6vw,54px);background:var(--stone);border-bottom:1px solid var(--line-soft)}
+.phero h1{font-size:clamp(32px,4vw,56px);max-width:19ch}
+.pbody{padding:66px 0 96px}
+.prose{max-width:74ch;margin-inline:auto;font-size:17px;color:var(--ink)}
+.prose>*+*{margin-top:19px}
+.prose h2{font-size:28px;margin-top:46px;padding-top:26px;border-top:1px solid var(--line)}
+.prose h3{font-size:21px;margin-top:32px;color:var(--green)}
+.prose p.lead{font-size:20px;color:var(--ink);font-family:Fraunces,serif;line-height:1.5}
+.prose ul,.prose ol{padding-left:0;list-style:none}
+.prose li{position:relative;padding-left:26px;margin-top:11px;color:var(--ink-soft)}
+.prose ul>li::before{content:"";position:absolute;left:3px;top:.62em;width:7px;height:7px;border-radius:50%;background:var(--brass)}
+.prose ol{counter-reset:n}
+.prose ol>li{counter-increment:n}
+.prose ol>li::before{content:counter(n);position:absolute;left:0;top:0;font:700 12px/1.6 Inter,sans-serif;color:var(--brass)}
+.prose p{color:var(--ink-soft)}
+.prose strong{color:var(--ink);font-weight:600}
+.prose a{border-bottom:1px solid var(--line);padding-bottom:1px}
+.prose a:hover{border-bottom-color:var(--brass)}
+.prose blockquote{border-left:3px solid var(--brass);background:var(--brass-pale);padding:20px 26px;border-radius:0 var(--r) var(--r) 0;
+  font-family:Fraunces,serif;font-size:19px;color:var(--ink)}
+.fine-print{font-size:14px;line-height:1.72;color:var(--ink-faint);background:var(--stone);
+  border:1px solid var(--line);border-radius:var(--r);padding:20px 24px}
+.fine-print strong{color:var(--ink-soft)}
+.founder-photo{float:right;width:270px;margin:4px 0 24px 32px;border-radius:var(--r-lg);overflow:hidden;
+  border:1px solid var(--line);background:#fff;box-shadow:var(--shadow-lg)}
+.founder-photo figcaption{font-size:12.5px;color:var(--ink-faint);text-align:center;padding:11px 13px;font-style:italic}
+
+/* gallery */
+.wrap.wide .prose{max-width:none}
+.wrap.wide>.prose>p{max-width:74ch}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:clamp(18px,1.8vw,28px);margin-top:26px}
+.g-item{margin:0;background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+  transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.g-item:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg)}
+.g-img{overflow:hidden;aspect-ratio:4/4.3}
+.g-img img{width:100%;height:100%;object-fit:cover;transition:transform .6s var(--ease)}
+.g-item:hover .g-img img{transform:scale(1.05)}
+.g-item figcaption{padding:19px 22px 22px}
+.g-item figcaption b{display:block;font-family:Fraunces,serif;font-weight:600;font-size:18px;margin-bottom:6px}
+.g-item figcaption span{font-size:14px;color:var(--ink-soft);line-height:1.6;display:block}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(300px,.85fr);gap:clamp(20px,2.2vw,34px);align-items:start;margin-top:36px}
+.cform{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:38px 38px 40px;box-shadow:var(--shadow)}
+.cform label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin-bottom:18px}
+.cform .row{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cform input,.cform textarea{width:100%;margin-top:7px;padding:13px 15px;font:400 15.5px Inter,sans-serif;color:var(--ink);
+  background:var(--ivory);border:1px solid var(--line);border-radius:10px;transition:border-color .2s,box-shadow .2s,background .2s}
+.cform input:focus,.cform textarea:focus{outline:none;background:#fff;border-color:var(--green);box-shadow:0 0 0 4px rgba(20,83,45,.1)}
+.cform textarea{resize:vertical}
+.cform .note{font-size:13px;color:var(--ink-faint);margin-top:16px}
+.cside .card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);padding:26px 26px 24px;margin-bottom:16px}
+.cside h3{font-size:18px;margin-bottom:9px}
+.cside p{font-size:14.5px;color:var(--ink-soft)}
+
+/* footer */
+.site-foot{background:var(--stone);border-top:1px solid var(--line);padding:76px 0 32px;font-size:15px;color:var(--ink-soft)}
+.foot-grid{display:grid;grid-template-columns:1.7fr 1fr 1.1fr 1fr;gap:44px;margin-bottom:48px}
+.foot-brand{display:flex;align-items:center;gap:11px;margin-bottom:16px;color:var(--green)}
+.foot-brand span{font-family:Fraunces,serif;font-weight:600;font-size:18px;color:var(--ink)}
+.foot-about p{font-size:14.5px;line-height:1.75;color:var(--ink-faint)}
+.foot-cta{display:flex;gap:11px;flex-wrap:wrap;margin-top:20px}
+.foot-cta .btn{padding:10px 18px;font-size:14px}
+.site-foot h4{font:700 11.5px/1 Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:17px}
+.site-foot ul{list-style:none}
+.site-foot li{margin-bottom:10px}
+.site-foot a{color:var(--ink-soft);font-size:14.5px}
+.site-foot a:hover{color:var(--green)}
+.foot-legal{border-top:1px solid var(--line);padding-top:24px;margin-bottom:20px;font-size:12.5px;line-height:1.78;color:var(--ink-faint)}
+.foot-legal strong{color:var(--ink-soft)}
+.foot-copy{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;border-top:1px solid var(--line);
+  padding-top:22px;font-size:13px;color:var(--ink-faint)}
+.foot-copy nav{display:flex;gap:20px;flex-wrap:wrap}
+
+/* floats */
+.floats{position:fixed;right:22px;bottom:22px;z-index:95;display:flex;flex-direction:column;gap:12px}
+.float{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;box-shadow:var(--shadow-lg);
+  transition:transform .3s var(--ease)}
+.float:hover{transform:translateY(-3px) scale(1.05)}
+.float.mail{background:#fff;color:var(--green);border:1px solid var(--line)}
+.float.wa{background:#1f7a46;color:#fff}
+
+/* motion */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .75s var(--ease),transform .75s var(--ease);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1 !important;transform:none !important}
+  .track{animation:none}
+}
+
+/* responsive */
+@media (max-width:1040px){
+  .hero-in{grid-template-columns:1fr;gap:44px}
+  .statement,.candor{grid-template-columns:1fr;gap:28px;padding:36px 30px}
+  .areas,.chaps{grid-template-columns:1fr}
+  .tline{grid-template-columns:1fr 1fr;gap:34px 26px}
+  .tline::before{display:none}
+  .contact-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr;gap:34px}
+  .nav{display:none}
+  .bar .btn-sm{margin-left:auto}
+  .burger{display:flex;margin-left:12px}
+}
+@media (max-width:680px){
+  .wrap{padding:0 20px}
+  .band{padding:64px 0}
+  .hero{padding:52px 0 64px}
+  .hero h1{font-size:clamp(32px,8.5vw,40px)}
+  .shead{margin-bottom:36px}
+  .ms{grid-template-columns:70px 1fr;gap:14px;padding:17px 18px}
+  .ms-y{font-size:22px}
+  .tline{grid-template-columns:1fr}
+  .gallery-grid{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr}
+  .cform{padding:26px 22px 28px}
+  .cform .row{grid-template-columns:1fr;gap:0}
+  .founder-photo{float:none;width:100%;max-width:330px;margin:0 auto 24px}
+  .statement,.candor{padding:28px 22px}
+  .bar .btn-sm{display:none}
+  .track a{width:200px}
+  .track img{height:250px}
+  .floats{right:14px;bottom:14px}
+  .float{width:46px;height:46px}
+}
+"""
+
+JS = r"""/* andyaltahawigrant.com */
+(function () {
+  "use strict";
+  var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // reveal on scroll
+  var els = document.querySelectorAll(".reveal");
+  if (reduced || !("IntersectionObserver" in window)) {
+    for (var i = 0; i < els.length; i++) els[i].classList.add("in");
+  } else {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    els.forEach(function (el) { io.observe(el); });
+    // nothing may stay hidden if the observer never fires
+    window.addEventListener("load", function () {
+      setTimeout(function () {
+        document.querySelectorAll(".reveal:not(.in)").forEach(function (el) {
+          if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("in");
+        });
+      }, 150);
+    });
+  }
+
+  // sticky header state
+  var head = document.getElementById("head");
+  if (head) {
+    var onScroll = function () { head.classList.toggle("stuck", window.scrollY > 12); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+  }
+
+  // mobile drawer
+  var burger = document.getElementById("burger"), drawer = document.getElementById("drawer");
+  if (burger && drawer) {
+    burger.addEventListener("click", function () {
+      var open = drawer.classList.toggle("open");
+      burger.setAttribute("aria-expanded", open ? "true" : "false");
+      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    });
+    drawer.addEventListener("click", function (e) {
+      if (e.target.tagName === "A") {
+        drawer.classList.remove("open");
+        burger.setAttribute("aria-expanded", "false");
+      }
+    });
+  }
+
+  // contact form: hand off to the visitor's own mail client
+  var form = document.getElementById("cform");
+  if (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = new FormData(form), get = function (k) { return (d.get(k) || "").toString().trim(); };
+      var name = (get("first") + " " + get("last")).trim();
+      var body = ["Name: " + name, "Email: " + get("email"), "Phone: " + get("phone"),
+                  "Writing as: " + get("topic"), "", get("message")].join("\n");
+      window.location.href = "mailto:info@directlylisted.com"
+        + "?subject=" + encodeURIComponent("Andy Altahawi Grant enquiry from " + (name || "the website"))
+        + "&body=" + encodeURIComponent(body);
+    });
+  }
+})();
+"""
+
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 36">
+<rect width="34" height="36" rx="7" fill="#faf8f4"/>
+<path d="M4.5 32.5V15a12.5 12.5 0 0 1 25 0v17.5" stroke="#14532d" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<path d="M12 32.5V23.5a5 5 0 0 1 10 0v9" stroke="#a9762f" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+<path d="M1.5 33.5h31" stroke="#14532d" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+"""
+
+
+# ---------------------------------------------------------------- emit
+
+def write(path, text):
+    full = os.path.join(SITE, *path.split("/"))
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    io.open(full, "w", encoding="utf-8", newline="\n").write(text)
+
+
+def sitemap_xml():
+    today = datetime.date.today().isoformat()
+    rows = "".join(
+        "  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>%s</priority></url>\n"
+        % (DOMAIN, url_for(s), today, "1.0" if s == "" else "0.7") for s in PAGES)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + "</urlset>\n")
+
+
+def main():
+    # keep the git metadata, replace everything else
+    if os.path.isdir(SITE):
+        for name in os.listdir(SITE):
+            if name == ".git":
+                continue
+            p = os.path.join(SITE, name)
+            shutil.rmtree(p) if os.path.isdir(p) else os.remove(p)
+    os.makedirs(SITE, exist_ok=True)
+
+    # assets
+    write("css/site.css", CSS.strip() + "\n")
+    write("js/site.js", JS)
+    write("favicon.svg", FAVICON)
+    shutil.copytree(os.path.join(THEME_IMG, "gallery"), os.path.join(SITE, "img", "gallery"))
+    for src, dst in [("ag-logo-192.png", "img/icon-192.png")]:
+        s = os.path.join(THEME_IMG, src)
+        if os.path.isfile(s):
+            shutil.copyfile(s, os.path.join(SITE, *dst.split("/")))
+    og = os.path.join(TOOLS, "og.png")
+    if os.path.isfile(og):
+        shutil.copyfile(og, os.path.join(SITE, "img", "og.png"))
+
+    # pages
+    for slug in PAGES:
+        body = home() if slug == "" else article(slug)
+        page = head(slug) + header(slug) + body + footer()
+        write("index.html" if slug == "" else slug + "/index.html", page)
+
+    write("404.html", head("") .replace("<title>" + esc(SITE_NAME) + "</title>",
+                                        "<title>Page not found | " + esc(SITE_NAME) + "</title>")
+          + header("x") + notfound() + footer())
+
+    # search plumbing. wp-sitemap.xml is kept so links indexed under the
+    # WordPress site keep resolving after the move.
+    write("sitemap.xml", sitemap_xml())
+    write("wp-sitemap.xml", sitemap_xml())
+    write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %s/sitemap.xml\n" % DOMAIN)
+    for name in ["llms.txt", "google22e8f855b2546f59.html"]:
+        src = os.path.join(os.path.dirname(ROOT), name)
+        if os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(SITE, name))
+
+    print("built %d pages + 404 into %s" % (len(PAGES), SITE))
+
+
+if __name__ == "__main__":
+    main()

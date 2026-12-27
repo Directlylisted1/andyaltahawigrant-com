@@ -1,0 +1,6 @@
+# Hallmark's working artifacts: screenshots and sweep records, not deliverables
+.hallmark/
+
+# Python
+__pycache__/
+*.pyc

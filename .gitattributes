@@ -1,0 +1,5 @@
+# The build writes LF. Keep it that way so a rebuild is not a whole-tree diff.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.ico binary

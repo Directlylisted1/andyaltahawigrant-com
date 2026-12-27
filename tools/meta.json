@@ -1,0 +1,106 @@
+{
+  "home": {
+    "title": "Home",
+    "path": "home",
+    "description": "A grant-making initiative in formation, organized by Andy Altahawi to fund education, legal access and economic opportunity. No applications are open yet.",
+    "canonical": null,
+    "words": 20,
+    "description_old": "The Andy Altahawi Grant: a grant-making initiative in formation, organized to fund education, legal access, and economic opportunity, and built on its founder's four-decade record: international legal practice since 1988, investment banking at Prudential Securities from 1994, the SEC- and FINRA-registered broker-dealer Adamson Brothers (1998 to 2007), and listing advisory for NASDAQ and NYSE issuers today."
+  },
+  "about": {
+    "title": "About the Grant",
+    "path": "about",
+    "description": "Why the Andy Altahawi Grant is being organized to make direct grants in education, legal access and economic opportunity, how it will be funded and governed.",
+    "canonical": null,
+    "words": 523,
+    "description_old": "About the Andy Altahawi Grant: a grant-making initiative being organized to make direct grants in education, legal access, and economic opportunity: its purpose, planned governance, intended funding, and the formation disclosure. The grant is in formation; no donations are accepted."
+  },
+  "giving": {
+    "title": "Areas of Giving",
+    "path": "giving",
+    "description": "The three areas of giving in preparation: education grants, legal access grants for clinics and pro bono programs, and opportunity and enterprise grants.",
+    "canonical": null,
+    "words": 533,
+    "description_old": "The three areas of giving in preparation at the Andy Altahawi Grant: education grants for students of law, finance and the capital markets; legal access grants for clinics and pro bono programs; and opportunity and enterprise grants for financial literacy and small-business training. Applications open after formation."
+  },
+  "founder": {
+    "title": "The Founder: Andy Altahawi",
+    "path": "founder",
+    "description": "Andy Altahawi, founder of the Grant: international attorney since 1988, investment banker from 1994, and listing advisor to NASDAQ and NYSE issuers.",
+    "canonical": null,
+    "words": 541,
+    "description_old": "Andy Altahawi, founder of the Andy Altahawi Grant: an international attorney since 1988 (law degree Cairo University Law School 1986, bar admission 1988, Ph.D. in finance from the University of Szeged), Senior Vice President of investment banking at Prudential Securities 1994 to 1998, founder of Adamson Brothers (1998 to 2007), and today a listing advisor for NASDAQ and NYSE issuers."
+  },
+  "legal-practice": {
+    "title": "International Legal Practice: Since 1988",
+    "path": "legal-practice",
+    "description": "Andy Altahawi's international legal practice since 1988. His full professional biography and credentials are published at andyaltahawi.com.",
+    "canonical": "https://andyaltahawi.com/about/",
+    "words": 28,
+    "description_old": "Andy Altahawi's international legal practice since 1988: cross-border corporate structuring, international commercial arbitration including Bermuda-form insurance and reinsurance disputes, cross-border M&A, public international law, and board governance counsel, with U.S. matters handled in co-counsel with U.S.-admitted attorneys."
+  },
+  "banking-history": {
+    "title": "Investment Banking History: 1994 to 2007",
+    "path": "banking-history",
+    "description": "Andy Altahawi's investment banking history, 1994 to 2007, at Prudential Securities and Adamson Brothers. The full record is published at andyaltahawi.com.",
+    "canonical": "https://andyaltahawi.com/about/",
+    "words": 28,
+    "description_old": "Andy Altahawi's investment banking history, 1994 to 2007: Senior Vice President of investment banking at Prudential Securities (1994 to 1998), then founder of Adamson Brothers, an SEC- and FINRA-registered broker-dealer (CRD #46684) with no customer complaints and no FINRA or NASD citations across a decade of trading, market making, and corporate finance."
+  },
+  "practice-today": {
+    "title": "The Practice Today: Listing Advisory",
+    "path": "practice-today",
+    "description": "Andy Altahawi's current practice: listing advisory for companies entering NASDAQ and NYSE. His full professional record is published at andyaltahawi.com.",
+    "canonical": "https://andyaltahawi.com/about/",
+    "words": 28,
+    "description_old": "Andy Altahawi's current practice: listing advisory and consultancy for companies entering NASDAQ and NYSE: direct exchange listings, Regulation A+ and registered offerings, listing readiness, and cross-border structuring: with U.S. legal matters handled in co-counsel with U.S.-admitted securities attorneys."
+  },
+  "credentials": {
+    "title": "Credentials & Record",
+    "path": "credentials",
+    "description": "Credentials and regulatory record of Andy Altahawi. The full record, with primary sources, is published at andyaltahawi.com.",
+    "canonical": "https://andyaltahawi.com/about/",
+    "words": 28,
+    "description_old": "Credentials and record of Andy Altahawi: law degree 1986, bar admission 1988, Ph.D. in finance from the University of Szeged, FINRA Series 3, 4, 6, 7, 24, 55, 63, 65 and 79 registrations from 1994, a clean broker-dealer record at Adamson Brothers."
+  },
+  "gallery": {
+    "title": "Gallery: Andy Altahawi",
+    "path": "gallery",
+    "description": "Fifteen captioned photographs of Andy Altahawi at the New York Stock Exchange, the NASDAQ MarketSite in Times Square, and the Dubai cross-border desk.",
+    "canonical": null,
+    "words": 372,
+    "description_old": "Photo gallery of Andy Altahawi, founder of the Andy Altahawi Grant: at the NYSE opening bell, on Wall Street, at the NASDAQ MarketSite in Times Square, and at the Dubai cross-border desk. Fifteen captioned photographs."
+  },
+  "sec-comments": {
+    "title": "Andy Altahawi Public SEC Comments on Certain Regulations Discussed in the Public Discourse",
+    "path": "sec-comments",
+    "description": "Andy Altahawi's public comment letters to the U.S. Securities and Exchange Commission. The letters are published in full at andyaltahawi.com.",
+    "canonical": "https://andyaltahawi.com/sec-comments/",
+    "words": 29,
+    "description_old": "Public comment letters by Andy Altahawi to the U.S. Securities and Exchange Commission on regulations discussed in the public discourse: Regulation NMS Rules 611 and 610(e) (S7-2026-20), 24-hour trading (4-913), electronic delivery (S7-2026-25), and Regulation Crypto Assets (S7-2026-27), each summarized and linked to the full letter (PDF) on sec.gov."
+  },
+  "sitemap": {
+    "title": "Sitemap",
+    "path": "sitemap",
+    "description": "Every page of the Andy Altahawi Grant site: the purpose, the areas of giving, the founder's record, gallery, terms and contact.",
+    "canonical": null,
+    "words": 109,
+    "description_old": "Sitemap of andyaltahawigrant.com: every page of the Andy Altahawi Grant site: the purpose, the areas of giving, the founder's legal and banking history, credentials and record, gallery, terms, and contact."
+  },
+  "terms": {
+    "title": "Terms & Disclosures",
+    "path": "terms",
+    "description": "Terms of use and disclosures for andyaltahawigrant.com, including the formation disclosure: not yet formed, not tax-exempt, and no donations accepted.",
+    "canonical": null,
+    "words": 592,
+    "description_old": "Terms of use and disclosures for andyaltahawigrant.com, including the formation disclosure: the Andy Altahawi Grant has not yet been formed, is not a 501(c)(3) organization, accepts no donations, and has no grant applications open."
+  },
+  "contact": {
+    "title": "Contact the Grant",
+    "path": "contact",
+    "description": "Contact the Andy Altahawi Grant. Students, universities, legal aid clinics and community programs are welcome to introduce themselves ahead of formation.",
+    "canonical": null,
+    "words": 33,
+    "description_old": "Contact the Andy Altahawi Grant: students, universities, legal aid organizations, community programs, and future partners are welcome to introduce themselves ahead of formation. Email info@directlylisted.com or WhatsApp +1 949-529-2500."
+  }
+}

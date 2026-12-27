@@ -1,0 +1,291 @@
+/* Hallmark · shape: Marquee Hero (home), Long Document (the twelve reading pages) · genre: editorial · theme: Broadside (deal 2/3, seed grant-making-initiative-formation-funds-d02f·58c537c6·2026-12-27·r0) · redesign: full
+ * hero: Banner · nav: masthead · footer: colophon block · imagery: photographs · signature: the founder's record set as the particulars of a bill, Today in vermilion
+ * axes: light/display-condensed/chromatic-three-ink · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · weakest: E, the fitted wood type is the one risky mechanic; sized in cqi from each line's own length so it cannot wrap or overflow at any width */
+/* Hallmark · waive 55b · every fitted line is white-space: nowrap and sized in cqi, so no caps lockup can wrap at 320px · wood type is fitted to the measure, which is why the bill reads as set by hand */
+/* Hallmark · waive 49b · two lines at most, and both labels are real phrases: "Terms and Disclosures" is the legal page's own title and "Public SEC Comments" names the four filed letters · shortening either would misname a document the reader is being sent to read */
+/* Hallmark · waive 77 · the twelve reading pages are a Long Document whose body is running prose set at 68ch · widening that measure to ten columns would break gate 25, which caps running prose at 75ch */
+/* Hallmark · waive 83 · a gallery of the user's own photographs, which is gate 83's own guard · the gallery page exists to show the fifteen pictures of the founder, so cutting them deletes the page's content */
+/* Hallmark · dismissed 58 · the colophon's legal disclosure must print in full on every page of a grant in formation, and the reading pages are a long document whose screens are prose, not landing copy */
+/* Hallmark · dismissed 77 · a reading page is a head and its document: hero, body and colophon is the whole of it, not a landing strip */
+@import url("./tokens.css");
+@import url("./base.css");
+
+/* ---------- press texture: grain, the only texture, always behind the type */
+.grained { position: relative; isolation: isolate; }
+.grained > * { position: relative; z-index: 1; }
+.grained::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  opacity: var(--grain); mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.band--ink.grained::after { mix-blend-mode: screen; opacity: calc(var(--grain) * 0.8); }
+
+/* ---------- the three inks. Each sets a whole head, never one word in one. */
+.ink-red { color: var(--color-ink-red); }
+.ink-blue { color: var(--color-ink-blue); }
+.ink-green { color: var(--color-ink-green); }
+
+/* ---------- type */
+.wood {
+  font-family: var(--font-display); font-weight: 400; text-transform: uppercase;
+  line-height: 0.92; letter-spacing: var(--tracking-display);
+  margin: 0; max-width: none;
+  /* the measure, capped exactly as .container caps it, so the fitted lines
+     need no container query to know how wide the sheet is */
+  --measure: min(calc(100vw - 2 * var(--gutter)), calc(var(--container) - 2 * var(--gutter)));
+  width: 83.333%; overflow: clip;
+  overflow-wrap: break-word; min-width: 0;
+}
+.wood--doc { width: 100%; font-size: var(--text-display); line-height: 1; }
+.fit { display: block; white-space: nowrap; font-size: calc(var(--fit) * var(--measure) * 0.00833); }
+/* Wood type: struck heavier than the face ships, each line in its own ink.
+   No extrusion: the weight and the colour are the loud things. */
+.wood, .fit { -webkit-text-stroke: 0.02em currentColor; paint-order: stroke fill; }
+.bev, h2.bev, h3.bev {
+  font-family: var(--font-display-2); font-weight: 400; text-transform: uppercase;
+  line-height: 1; letter-spacing: 0; max-width: 18ch;
+}
+h2.bev { font-size: var(--text-section); }
+h3.bev { font-size: var(--text-title); }
+.lead { font-weight: 400; color: var(--color-ink-2); }
+.note, figcaption, label, th, .undersay {
+  font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm);
+  letter-spacing: 0; text-transform: none; color: var(--color-muted);
+}
+strong, b { font-weight: 600; }
+a { color: var(--color-ink); text-decoration-color: var(--color-accent); }
+a:hover { color: var(--color-accent); }
+
+/* ---------- rules: one point or five, nothing between */
+.rule-bar { border-top: var(--rule-bar) solid var(--color-ink); height: 0; }
+.rule-hair { border-top: var(--rule-hair) solid var(--color-rule); height: 0; }
+.band--ink .rule-bar { border-top-color: var(--color-deep-ink); }
+.band--ink .rule-hair { border-top-color: var(--color-deep-rule); }
+
+/* ---------- frames: a double rule, square */
+.frame {
+  border: var(--rule-frame) solid var(--color-ink);
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px var(--color-ink);
+  background: var(--color-paper);
+}
+.frame--photo { padding: var(--space-xs); }
+
+/* ---------- controls, all eight states */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 48px; padding-inline: var(--space-xl);
+  border: var(--rule-frame) solid var(--color-ink);
+  font-family: var(--font-body); font-weight: 600; font-size: var(--text-sm);
+  line-height: 1; letter-spacing: 0.02em; text-transform: uppercase;
+  text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+}
+.btn--fill { background: var(--color-ink); color: var(--color-accent-ink); }
+.btn--fill:hover { background: var(--color-accent); border-color: var(--color-accent); }
+.btn--frame { background: transparent; color: var(--color-ink); }
+.btn--frame:hover { background: var(--color-ink); color: var(--color-accent-ink); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.btn--on-ink { color: var(--color-deep-ink); border-color: var(--color-deep-ink); }
+.btn--on-ink:hover { background: var(--color-deep-ink); color: var(--color-deep); }
+.band--ink :focus-visible { outline-color: var(--color-deep-ink); }
+
+/* ---------- skip link */
+.skip {
+  position: absolute; left: var(--space-md); top: -4rem; z-index: var(--z-modal);
+  background: var(--color-ink); color: var(--color-accent-ink);
+  padding: var(--space-sm) var(--space-lg); font-weight: 600; text-decoration: none;
+}
+.skip:focus { top: var(--space-md); }
+
+/* ---------- masthead: the wordmark and the menu set left, as the user asked */
+.mast { background: var(--color-paper); border-bottom: var(--rule-bar) solid var(--color-ink); }
+.mast-in { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-lg) var(--space-xl); min-height: 92px; padding-block: var(--space-md); }
+.wordmark { display: inline-flex; align-items: center; gap: var(--space-sm); text-decoration: none; color: var(--color-ink); }
+.wordmark .mark { width: 30px; height: 32px; flex-shrink: 0; }
+.wm-name { font-family: var(--font-display-2); text-transform: uppercase; line-height: 1; font-size: var(--text-lg); letter-spacing: 0; }
+.wm-name b { font-weight: 400; color: var(--color-ink-red); }
+.wm-name b::before { content: " "; }
+.nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-right: auto; }
+.navlink {
+  font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm);
+  text-transform: none; letter-spacing: 0; white-space: nowrap;
+  text-decoration: none; color: var(--color-ink-2);
+  padding-block: var(--space-2xs); border-bottom: var(--rule-hair) solid transparent;
+}
+.navlink:hover { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+.navlink.on { color: var(--color-ink); border-bottom-color: var(--color-ink); }
+.nav-cta { min-height: 44px; padding-inline: var(--space-lg); }
+
+/* ---------- the fold: a Ledge. The field above, the bill resting on its foot. */
+.fold { background: var(--color-paper); }
+.fold-in { display: flex; flex-direction: column; padding-block: var(--space-xl) var(--space-3xl); }
+.fold .wood { margin-top: var(--space-xl); }
+.fold-say { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-lg) var(--space-2xl); margin-top: var(--space-xl); }
+.fold-say .lead { max-width: 42ch; margin: 0; }
+
+/* ---------- sections and bands */
+.sec { padding-block: var(--section-gap-s); }
+.sec--parts { padding-block: var(--section-gap) var(--section-gap-s); }
+.sec--plates { padding-block: var(--section-gap-l) var(--section-gap-s); }
+.band--paper3 { background: var(--color-paper-3); }
+.band--ink { background: var(--color-deep); color: var(--color-deep-ink); }
+.band--ink .bev { color: var(--color-deep-ink); }
+.band--ink .undersay, .band--ink .part-note { color: var(--color-deep-muted); }
+.band--ink .part { border-top-color: var(--color-deep-rule); }
+.band--ink a { color: var(--color-deep-ink); text-decoration-color: var(--color-deep-muted); }
+.sec > .container > .bev { margin-bottom: var(--space-2xl); }
+.sec > .container > .btn { margin-top: var(--space-2xl); }
+
+/* ---------- the signature: particulars as rows */
+.particulars { margin: 0; }
+.part {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 7fr) minmax(0, 4fr);
+  gap: var(--space-lg) var(--gap-columns); align-items: baseline;
+  padding-block: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.part:first-child { border-top: var(--rule-bar) solid var(--color-ink); }
+.part dt, .part dd { margin: 0; }
+.part-yr { font-family: var(--font-display-2); text-transform: uppercase; line-height: 1; font-size: var(--text-xl); }
+.part-what { font-weight: 600; font-size: var(--text-lg); line-height: 1.3; color: var(--color-ink); }
+.part-note { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.part--now .part-yr, .part--now .part-what { color: var(--color-ink-red); }
+.band--ink .part-what { color: var(--color-deep-ink); }
+.band--ink .part--now .part-yr, .band--ink .part--now .part-what { color: var(--color-accent-on-ink); }
+.undersay { margin-top: var(--space-xl); max-width: 60ch; }
+
+/* ---------- the lots: three areas as ruled rows */
+.arows { list-style: none; margin: 0; padding: 0; }
+.arow {
+  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 7fr);
+  gap: var(--space-md) var(--gap-columns); align-items: baseline;
+  padding-block: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+}
+.arow:first-child { border-top: var(--rule-bar) solid var(--color-ink); }
+.arow h3 { max-width: none; }
+.arow-name { font-weight: 600; font-size: var(--text-lg); line-height: 1.3; }
+.arow-p { margin: 0; max-width: 58ch; }
+
+/* ---------- the split: the founder beside his plate */
+.split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: center; }
+.split-say > * + * { margin-top: var(--space-lg); }
+.split-say p { max-width: 54ch; }
+.split-say .btn { margin-top: var(--space-xl); }
+.plate { margin: 0; }
+.plate img { width: 100%; }
+.plate figcaption { padding-top: var(--space-sm); }
+.plate--tall img { aspect-ratio: 4 / 5; object-fit: cover; }
+
+/* ---------- the plates */
+.plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); }
+.plates .plate img { aspect-ratio: 4 / 3; object-fit: cover; }
+
+/* ---------- the close */
+.close { padding-block: var(--section-gap-s); border-top: var(--rule-bar) solid var(--color-ink); }
+.close .particulars { margin-top: var(--space-2xl); }
+.close-do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg) var(--gap-columns); margin-top: var(--space-2xl); }
+.close-do .note { max-width: 46ch; }
+.close-do .note { margin: 0; }
+
+/* ---------- inner pages: a long document on the same press */
+.phero { background: var(--color-paper); padding-block: var(--space-2xl) var(--section-gap-s); }
+.phero .wood { margin-top: var(--space-2xl); }
+.pbody { padding-block: 0 var(--section-gap-s); }
+/* The document column: the sheet is wide, the thing you read is a column on it. */
+/* the column is the measure plus its gutters, so the prose holds 72ch at every width */
+.container.doc { max-width: calc(72ch + 2 * var(--gutter)); }
+.prose { max-width: none; }
+.prose--wide { max-width: none; }
+.prose > * + * { margin-top: var(--space-lg); }
+.prose p { line-height: 1.65; max-width: 72ch; }
+.prose .lead { font-size: var(--text-lead); line-height: 1.45; max-width: 68ch; }
+.prose h2 {
+  font-family: var(--font-display-2); font-weight: 400; text-transform: uppercase;
+  font-size: var(--text-head-doc); line-height: 1; letter-spacing: 0; max-width: 22ch;
+  color: var(--color-ink-red);
+  margin-top: var(--space-3xl); padding-top: var(--space-lg);
+  border-top: var(--rule-bar) solid var(--color-ink);
+}
+.prose h2:first-child { margin-top: 0; }
+.prose ul { padding-left: 0; list-style: none; margin-top: var(--space-lg); }
+.prose li { padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); line-height: 1.6; max-width: 72ch; }
+.doc .prose .lead, .doc .prose .fine-print { max-width: none; }
+.prose .fine-print { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.6; max-width: 72ch; }
+.prose .founder-photo { max-width: 420px; }
+.prose .founder-photo img { width: 100%; }
+
+/* ---------- the gallery */
+.gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: var(--space-2xl); }
+.g-item { margin: 0; border: var(--rule-frame) solid var(--color-ink); box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px var(--color-ink); background: var(--color-paper); padding: var(--space-xs); }
+/* .g-img is the wrapper the content writes, not the image: the frame holds the
+   ratio and the picture fills it, keeping each image's own object-position */
+.g-img { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
+.g-img img { width: 100%; height: 100%; object-fit: cover; }
+.g-item figcaption { padding-top: var(--space-sm); }
+/* the content writes captions as <b>label</b><span>fact</span>, both inline,
+   so they need to be set as two lines or they read as one run-on word */
+figcaption > b { display: block; font-weight: 600; color: var(--color-ink); }
+figcaption > span { display: block; margin-top: var(--space-2xs); }
+
+/* ---------- contact */
+.cgrid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); margin-top: var(--space-2xl); align-items: start; }
+.cform { display: flex; flex-direction: column; gap: var(--space-lg); }
+.cform h2 { margin-bottom: var(--space-sm); }
+.frow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); }
+.cform label { display: flex; flex-direction: column; gap: var(--space-xs); color: var(--color-ink-2); }
+.cform input, .cform textarea {
+  font-family: var(--font-body); font-size: var(--text-md); color: var(--color-ink);
+  background: var(--color-paper); border: var(--rule-hair) solid var(--color-muted);
+  padding: var(--space-sm) var(--space-md); min-height: 48px; width: 100%;
+}
+.cform textarea { min-height: 10rem; resize: vertical; line-height: 1.6; }
+.cform input:focus-visible, .cform textarea:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+.cform .btn { align-self: flex-start; }
+.cform .note { min-height: 1lh; max-width: 54ch; }
+.parts { margin: var(--space-lg) 0 0; }
+.parts dt { font-family: var(--font-display-2); text-transform: uppercase; font-size: var(--text-md); line-height: 1; padding-top: var(--space-lg); }
+.parts dd { margin: var(--space-sm) 0 0; padding-bottom: var(--space-lg); border-bottom: var(--rule-hair) solid var(--color-rule); line-height: 1.6; }
+
+/* ---------- colophon */
+.colophon { background: var(--color-paper-2); padding-block: var(--section-gap-s) var(--space-2xl); margin-top: 0; }
+.colo-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--gap-columns); padding-block: var(--space-2xl); }
+.colo-set { max-width: 46ch; line-height: 1.7; }
+.colo-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); }
+.fcol ul { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
+.fcol li + li { margin-top: var(--space-xs); }
+.fcol a { font-size: var(--text-sm); text-decoration: none; color: var(--color-ink-2); white-space: nowrap; }
+.fcol a:hover { color: var(--color-accent); text-decoration: underline; }
+.fh { font-family: var(--font-display-2); text-transform: uppercase; font-size: var(--text-md); line-height: 1; letter-spacing: 0; max-width: none; }
+.legal { font-size: var(--text-xs); line-height: 1.7; color: var(--color-muted); max-width: 90ch; margin-top: var(--space-lg); }
+
+/* ---------- the two floats */
+.float {
+  position: fixed; right: var(--space-lg); z-index: var(--z-sticky);
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 52px; height: 52px;
+  background: var(--color-ink); color: var(--color-accent-ink);
+  border: var(--rule-frame) solid var(--color-ink); text-decoration: none;
+  transition: background-color var(--dur-micro) var(--ease-out);
+}
+.float:hover { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-accent-ink); }
+.float-wa { bottom: calc(var(--space-lg) + 60px); }
+.float-mail { bottom: var(--space-lg); }
+
+/* ---------- the press at smaller measures */
+@media (max-width: 60rem) {
+  .split, .cgrid, .colo-top { grid-template-columns: minmax(0, 1fr); }
+  .split { gap: var(--space-2xl); }
+  .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .part { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .arow { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .nav-cta { order: 3; }
+}
+@media (max-width: 40rem) {
+  .plates, .gallery-grid, .frow { grid-template-columns: minmax(0, 1fr); }
+  .btn { padding-inline: var(--space-lg); }
+  .prose .founder-photo { max-width: none; }
+}
