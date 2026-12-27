@@ -185,7 +185,7 @@ def header(slug):
         for href, label in NAV)
     return """<header class="mast grained">
   <div class="container mast-in">
-    <a class="wordmark" href="/" aria-label="__SITE__, home">__LOGO__<span class="wm-name">Andy Altahawi<b>Grant</b></span></a>
+    <a class="wordmark" href="/" aria-label="Andy Altahawi Grant, home">__LOGO__<span class="wm-name">Andy Altahawi <b>Grant</b></span></a>
     <nav class="nav" aria-label="Primary">__LINKS__</nav>
     <a class="btn btn--frame nav-cta" href="/contact/">Introduce yourself</a>
   </div>
@@ -552,7 +552,6 @@ a:hover { color: var(--color-accent); }
 .wordmark .mark { width: 30px; height: 32px; flex-shrink: 0; }
 .wm-name { font-family: var(--font-display-2); text-transform: uppercase; line-height: 1; font-size: var(--text-lg); letter-spacing: 0; }
 .wm-name b { font-weight: 400; color: var(--color-ink-red); }
-.wm-name b::before { content: " "; }
 .nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-right: auto; }
 .navlink {
   font-family: var(--font-body); font-weight: 500; font-size: var(--text-sm);
@@ -799,6 +798,27 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 36">
 CSS_V = __import__("hashlib").sha1(CSS.encode("utf-8")).hexdigest()[:8]
 
 
+# The photographs ship at a size the page can use. The largest frame on the site
+# is the founder split at 1920, about 740px wide, so 1600px on the long edge
+# covers a 2x screen; the originals in the theme folder are never touched.
+GALLERY_LONG_EDGE = 1600
+GALLERY_QUALITY = 82
+
+
+def copy_gallery(src, dst):
+    from PIL import Image, ImageOps
+    os.makedirs(dst, exist_ok=True)
+    for name in sorted(os.listdir(src)):
+        s_path, d_path = os.path.join(src, name), os.path.join(dst, name)
+        if not name.lower().endswith((".jpg", ".jpeg")):
+            shutil.copyfile(s_path, d_path)
+            continue
+        with Image.open(s_path) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            im.thumbnail((GALLERY_LONG_EDGE, GALLERY_LONG_EDGE), Image.LANCZOS)
+            im.save(d_path, "JPEG", quality=GALLERY_QUALITY, optimize=True, progressive=True)
+
+
 def write(path, text):
     full = os.path.join(SITE, *path.split("/"))
     os.makedirs(os.path.dirname(full), exist_ok=True)
@@ -830,7 +850,7 @@ def main():
         write("css/" + name, io.open(os.path.join(ROOT, name), encoding="utf-8").read())
     write("js/site.js", JS)
     write("favicon.svg", FAVICON)
-    shutil.copytree(os.path.join(THEME_IMG, "gallery"), os.path.join(SITE, "img", "gallery"))
+    copy_gallery(os.path.join(THEME_IMG, "gallery"), os.path.join(SITE, "img", "gallery"))
     icon = os.path.join(TOOLS, "icon-192.png")
     if os.path.isfile(icon):
         shutil.copyfile(icon, os.path.join(SITE, "img", "icon-192.png"))
