@@ -334,9 +334,10 @@ def home():
         % (" part--now" if flag else "", esc(yr), esc(what), esc(note))
         for yr, what, note, flag in PARTICULARS)
 
+    # a real <ol>: the Roman numeral is the lot's own number, drawn by counter()
     areas = "".join(
-        '<li class="arow"><h3 class="bev">%s</h3><p class="arow-name">%s</p><p class="arow-p">%s</p></li>'
-        % (esc(no), esc(name), esc(body)) for no, name, body in AREAS)
+        '<li class="lot"><h3 class="bev">%s</h3><p>%s</p></li>'
+        % (esc(name), esc(body)) for no, name, body in AREAS)
 
     status = "".join(
         '<div class="part%s"><dt class="part-yr">%s</dt>'
@@ -371,10 +372,10 @@ def home():
   </div>
 </section>
 
-<section class="sec band band--paper3 grained">
+<section class="sec sec--lots">
   <div class="container">
     <h2 class="bev ink-blue">What the grant will fund</h2>
-    <ul class="arows">__AREAS__</ul>
+    <ol class="lots">__AREAS__</ol>
     <a class="btn btn--frame" href="/giving/">Read the areas of giving</a>
   </div>
 </section>
@@ -415,26 +416,13 @@ def home():
   </div>
 </section>
 
-<section class="sec close">
-  <div class="container">
-    <h2 class="bev ink-blue">Hear first when the grants open</h2>
-    <dl class="particulars">
-      <div class="part"><dt class="part-yr">Students</dt>
-        <dd class="part-what">Law, finance, economics and the capital markets</dd>
-        <dd class="part-note">What you study, where, and what you hope to do with it</dd></div>
-      <div class="part"><dt class="part-yr">Clinics</dt>
-        <dd class="part-what">Legal aid, pro bono and law-school clinical programs</dd>
-        <dd class="part-note">What you run and what it costs to keep open</dd></div>
-      <div class="part"><dt class="part-yr">Programs</dt>
-        <dd class="part-what">Financial literacy and enterprise training</dd>
-        <dd class="part-note">Who you teach and where they are</dd></div>
-    </dl>
-    <div class="close-do">
-      <a class="btn btn--fill" href="/contact/">Introduce yourself</a>
-      <p class="note">It costs nothing to be on the list. Or write to
-        <a href="mailto:__EMAIL__">__EMAIL__</a>, or message
-        <a href="__WA__">+1 949 529 2500</a> on WhatsApp.</p>
+<section class="sec band band--paper3 grained close">
+  <div class="container close-in">
+    <div>
+      <h2 class="bev ink-blue">Hear first when the grants open</h2>
+      <p class="lead">It costs nothing to be on the list of people who hear first.</p>
     </div>
+    <a class="btn btn--fill" href="/contact/">Introduce yourself</a>
   </div>
 </section>
 """.replace("__L1__", fit("EDUCATION, LEGAL ACCESS,", "red")) \
@@ -614,18 +602,12 @@ a:hover { color: var(--color-accent); }
 .band--ink .part--now .part-yr, .band--ink .part--now .part-what { color: var(--color-accent-on-ink); }
 .undersay { margin-top: var(--space-xl); max-width: 60ch; }
 
-/* ---------- the lots: three areas as ruled rows */
-.arows { list-style: none; margin: 0; padding: 0; }
-.arow {
-  display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 5fr) minmax(0, 7fr);
-  gap: var(--space-md) var(--gap-columns); align-items: baseline;
-  padding-block: var(--space-xl);
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
-.arow:first-child { border-top: var(--rule-bar) solid var(--color-ink); }
-.arow h3 { max-width: none; }
-.arow-name { font-weight: 600; font-size: var(--text-lg); line-height: 1.3; }
-.arow-p { margin: 0; max-width: 58ch; }
+/* ---------- the lots: three areas across, each under its own five-point rule */
+.lots { list-style: none; margin: 0; padding: 0; counter-reset: lot; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
+.lot { counter-increment: lot; border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-lg); display: flex; flex-direction: column; gap: var(--space-md); }
+.lot::before { content: counter(lot, upper-roman); font-family: var(--font-display-2); font-size: var(--text-display-s); line-height: 1; color: var(--color-ink-red); }
+.lot h3.bev { font-size: var(--text-2xl); max-width: none; }
+.lot p { margin: 0; max-width: 50ch; }
 
 /* ---------- the split: the founder beside his plate */
 .split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: center; }
@@ -641,12 +623,10 @@ a:hover { color: var(--color-accent); }
 .plates { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap-columns); }
 .plates .plate img { aspect-ratio: 4 / 3; object-fit: cover; }
 
-/* ---------- the close */
-.close { padding-block: var(--section-gap-s); border-top: var(--rule-bar) solid var(--color-ink); }
-.close .particulars { margin-top: var(--space-2xl); }
-.close-do { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg) var(--gap-columns); margin-top: var(--space-2xl); }
-.close-do .note { max-width: 46ch; }
-.close-do .note { margin: 0; }
+/* ---------- the close: one line and the action, the band's edge is the break */
+.close-in { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--gap-columns); align-items: end; }
+.close .lead { margin-top: var(--space-lg); }
+.close .btn { justify-self: end; }
 
 /* ---------- inner pages: a long document on the same press */
 .phero { background: var(--color-paper); padding-block: var(--space-2xl) var(--section-gap-s); }
@@ -749,7 +729,8 @@ figcaption > span { display: block; margin-top: var(--space-2xs); }
   .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .part { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
-  .arow { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .lots, .close-in { grid-template-columns: minmax(0, 1fr); }
+  .close .btn { justify-self: start; }
   .nav-cta { order: 3; }
 }
 @media (max-width: 40rem) {
