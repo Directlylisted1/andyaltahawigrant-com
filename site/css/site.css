@@ -1,10 +1,10 @@
 /* Hallmark · shape: Marquee Hero (home), Long Document (the twelve reading pages) · genre: editorial · theme: Broadside (deal 2/3, seed grant-making-initiative-formation-funds-d02f·58c537c6·2026-12-27·r0) · redesign: full
  * hero: Banner · nav: masthead · footer: colophon block · imagery: photographs · signature: the founder's record set as the particulars of a bill, Today in vermilion
  * axes: light/display-condensed/chromatic-three-ink · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
-/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · weakest: E, the fitted wood type is the one risky mechanic; sized in cqi from each line's own length so it cannot wrap or overflow at any width */
-/* Hallmark · waive 55b · every fitted line is white-space: nowrap and sized in cqi, so no caps lockup can wrap at 320px · wood type is fitted to the measure, which is why the bill reads as set by hand */
+/* Hallmark · pre-emit critique: P5 H5 E4 S5 R5 V4 · weakest: E, the fitted wood type is the one risky mechanic; sized from each line's own length against the capped measure, so it cannot wrap or overflow at any width */
+/* Hallmark · waive 55b · every fitted line is white-space: nowrap and sized from the capped measure, so no caps lockup can wrap at 320px · wood type is fitted to the measure, which is why the bill reads as set by hand */
 /* Hallmark · waive 49b · two lines at most, and both labels are real phrases: "Terms and Disclosures" is the legal page's own title and "Public SEC Comments" names the four filed letters · shortening either would misname a document the reader is being sent to read */
-/* Hallmark · waive 77 · the twelve reading pages are a Long Document whose body is running prose set at 68ch · widening that measure to ten columns would break gate 25, which caps running prose at 75ch */
+/* Hallmark · waive 77 · the twelve reading pages are a Long Document whose body is running prose set at 72ch · widening that measure to ten columns would break gate 25, which caps running prose at 75ch */
 /* Hallmark · waive 83 · a gallery of the user's own photographs, which is gate 83's own guard · the gallery page exists to show the fifteen pictures of the founder, so cutting them deletes the page's content */
 /* Hallmark · dismissed 58 · the colophon's legal disclosure must print in full on every page of a grant in formation, and the reading pages are a long document whose screens are prose, not landing copy */
 /* Hallmark · dismissed 77 · a reading page is a head and its document: hero, body and colophon is the whole of it, not a landing strip */
