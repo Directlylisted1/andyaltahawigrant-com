@@ -39,7 +39,7 @@ python -m http.server 4896 --directory C:/httpsandyaltahawigrant.com/render/site
 
 ## First deployment to Render
 
-**Status, 2026-12-27:** steps A to C are done. The repository is `Directlylisted1/andyaltahawigrant-com`, the Render service is `andyaltahawigrant-com` (`srv-dcokqgvlk1mc73f8683g`), and the site is live and verified at `https://andyaltahawigrant-com.onrender.com`. Steps D to H remain: they move the real domain and are the only steps that affect visitors.
+**Status, 2026-12-27, later:** steps A to E are done. Nameservers moved to GoDaddy (`ns19/ns20.domaincontrol.com`), the zone there carries A `@` to `216.24.57.1` and CNAME `www` to `andyaltahawigrant-com.onrender.com`, and both hostnames are added in Render. Propagation is in progress. Email forwarding (step E.3) could not be created: GoDaddy's forwarding attaches to an Email and Office plan, and andyaltahawigrant.com is not on one, so that is a plan change for the owner to make. Steps A to C were done earlier in the day. The repository is `Directlylisted1/andyaltahawigrant-com`, the Render service is `andyaltahawigrant-com` (`srv-dcokqgvlk1mc73f8683g`), and the site is live and verified at `https://andyaltahawigrant-com.onrender.com`. Steps D to H remain: they move the real domain and are the only steps that affect visitors.
 
 ### A. Put the build in a repository
 
