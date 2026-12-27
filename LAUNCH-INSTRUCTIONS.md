@@ -39,7 +39,7 @@ python -m http.server 4896 --directory C:/httpsandyaltahawigrant.com/render/site
 
 ## First deployment to Render
 
-**Status, 2026-12-27, later:** steps A to E are done. Nameservers moved to GoDaddy (`ns19/ns20.domaincontrol.com`), the zone there carries A `@` to `216.24.57.1` and CNAME `www` to `andyaltahawigrant-com.onrender.com`, and both hostnames are added in Render. Propagation is in progress. Email forwarding (step E.3) could not be created: GoDaddy's forwarding attaches to an Email and Office plan, and andyaltahawigrant.com is not on one, so that is a plan change for the owner to make. Steps A to C were done earlier in the day. The repository is `Directlylisted1/andyaltahawigrant-com`, the Render service is `andyaltahawigrant-com` (`srv-dcokqgvlk1mc73f8683g`), and the site is live and verified at `https://andyaltahawigrant-com.onrender.com`. Steps D to H remain: they move the real domain and are the only steps that affect visitors.
+**Status, 2026-12-27, later:** steps A to E are done. Nameservers moved to GoDaddy (`ns19/ns20.domaincontrol.com`), the zone there carries A `@` to `216.24.57.1` and CNAME `www` to `andyaltahawigrant-com.onrender.com`, and both hostnames are added in Render. Propagation is in progress. Email forwarding for the domain is not wanted (owner's decision, 2026-12-27): no mailboxes or addresses exist on andyaltahawigrant.com, the zone carries no MX record, and every email path on the site (the contact form's mail handoff and every mail link) goes to info@directlylisted.com. Steps A to C were done earlier in the day. The repository is `Directlylisted1/andyaltahawigrant-com`, the Render service is `andyaltahawigrant-com` (`srv-dcokqgvlk1mc73f8683g`), and the site is live and verified at `https://andyaltahawigrant-com.onrender.com`. Steps D to H remain: they move the real domain and are the only steps that affect visitors.
 
 ### A. Put the build in a repository
 
@@ -100,9 +100,8 @@ carrying over except the two web records, rebuilt to point at Render.
 | A | `@` | `216.24.57.1` | 600 |
 | CNAME | `www` | `andyaltahawigrant-com.onrender.com` | 600 |
 
-3. **GoDaddy, Email, Forwarding**: forward mail for the domain to
-   `info@directlylisted.com` (a catch-all if the plan offers one, otherwise `info@`
-   and the founder's name). GoDaddy adds the MX records this needs on its own.
+3. No email on the domain: the owner decided against mailboxes or forwarding for
+   andyaltahawigrant.com. The site itself sends everything to `info@directlylisted.com`.
 4. Before any of this, add both hostnames in Render under the static site's
    **Settings, Custom Domains**, so Render accepts the traffic and issues certificates.
 
