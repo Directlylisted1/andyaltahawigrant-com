@@ -31,6 +31,11 @@ NAV = [("/about/", "The grant"), ("/giving/", "Giving"), ("/founder/", "Founder"
 
 FOOTER_GRANT = [("/about/", "About the Grant"), ("/giving/", "Areas of Giving"),
                 ("/terms/", "Terms and Disclosures"), ("/contact/", "Contact")]
+FOOTER_ELSEWHERE = [("https://andyaltahawi.com/", "Andy Altahawi, official site"),
+                    ("https://andyaltahawi.com/record/", "The record and regulatory history"),
+                    ("https://directlylisted.com/", "Directly Listed"),
+                    ("/sitemap/", "Sitemap")]
+
 FOOTER_FOUNDER = [("/founder/", "Andy Altahawi"),
                   ("/legal-practice/", "International Legal Practice"),
                   ("/banking-history/", "Investment Banking History"),
@@ -122,7 +127,7 @@ def esc(s):
 
 # Six Caps is fitted, not stepped: each line is sized from its own length so it
 # fills the measure exactly and can never wrap (the 55b guard).
-FIT_EM = 0.236
+FIT_EM = 0.26
 
 
 def fit(text, ink=""):
@@ -222,7 +227,8 @@ def footer():
 <script src="/js/site.js" defer></script>
 </body>
 </html>
-""".replace("__COLS__", col("The grant", FOOTER_GRANT) + col("The founder", FOOTER_FOUNDER)) \
+""".replace("__COLS__", col("The grant", FOOTER_GRANT) + col("The founder", FOOTER_FOUNDER)
+                        + col("Elsewhere", FOOTER_ELSEWHERE)) \
    .replace("__EMAIL__", EMAIL).replace("__WA__", WA).replace("__YEAR__", str(YEAR)) \
    .replace("__WAI__", WA_ICON).replace("__MAILI__", MAIL_ICON)
 
@@ -275,7 +281,6 @@ def contact_form():
     <p class="note">This opens your own email client with the message ready to send to __EMAIL__. Nothing is sent from this website and nothing is stored on it.</p>
   </form>
   <aside class="cside">
-    <div class="rule-bar"></div>
     <dl class="parts">
       <dt>Direct lines</dt>
       <dd><a href="mailto:__EMAIL__">__EMAIL__</a><br><a href="__WA__" target="_blank" rel="noopener">WhatsApp +1 949 529 2500</a></dd>
@@ -315,10 +320,10 @@ STATUS = [
 ]
 
 PLATES = [
-    ("andy-altahawi-nyse-opening-bell.jpg", "At the New York Stock Exchange opening bell"),
-    ("andy-altahawi-nasdaq-marketsite.jpg", "At the NASDAQ MarketSite, Times Square"),
-    ("andy-altahawi-wall-street.jpg", "Wall Street, outside the Exchange"),
-    ("andy-altahawi-dubai-office.jpg", "The Dubai office"),
+    ("andy-altahawi-nyse-opening-bell.jpg", "At the New York Stock Exchange opening bell", "45% 25%"),
+    ("andy-altahawi-nasdaq-marketsite.jpg", "At the NASDAQ MarketSite, Times Square", "50% 25%"),
+    ("andy-altahawi-wall-street.jpg", "Wall Street, outside the Exchange", "50% 22%"),
+    ("andy-altahawi-dubai-office.jpg", "The Dubai office", "50% 20%"),
 ]
 
 
@@ -340,8 +345,8 @@ def home():
         for k, what, note, flag in STATUS)
 
     plates = "".join(
-        '<figure class="plate frame frame--photo"><img src="/img/gallery/%s" alt="%s" width="1200" height="900" loading="lazy" decoding="async">'
-        '<figcaption>%s</figcaption></figure>' % (f, esc(cap), esc(cap)) for f, cap in PLATES)
+        '<figure class="plate frame frame--photo"><img src="/img/gallery/%s" alt="%s" width="1200" height="900" loading="lazy" decoding="async" style="object-position:%s">'
+        '<figcaption>%s</figcaption></figure>' % (f, esc(cap), pos, esc(cap)) for f, cap, pos in PLATES)
 
     return """
 <section class="fold grained">
@@ -457,6 +462,7 @@ CSS = r"""/* Hallmark · shape: Marquee Hero (home), Long Document (the twelve r
 /* Hallmark · waive 55b · every fitted line is white-space: nowrap and sized from the capped measure, so no caps lockup can wrap at 320px · wood type is fitted to the measure, which is why the bill reads as set by hand */
 /* Hallmark · waive 49b · two lines at most, and both labels are real phrases: "Terms and Disclosures" is the legal page's own title and "Public SEC Comments" names the four filed letters · shortening either would misname a document the reader is being sent to read */
 /* Hallmark · waive 77 · the twelve reading pages are a Long Document whose body is running prose set at 72ch · widening that measure to ten columns would break gate 25, which caps running prose at 75ch */
+/* Hallmark · waive 78 · the twelve reading pages are stamped a Long Document, whose heads gate 78 exempts as annotation rather than section heads · a numbered clause on the terms page carries 31 to 70 words, so a 44px display head over it outweighed the clause it was introducing */
 /* Hallmark · waive 83 · a gallery of the user's own photographs, which is gate 83's own guard · the gallery page exists to show the fifteen pictures of the founder, so cutting them deletes the page's content */
 /* Hallmark · dismissed 58 · the colophon's legal disclosure must print in full on every page of a grant in formation, and the reading pages are a long document whose screens are prose, not landing copy */
 /* Hallmark · dismissed 77 · a reading page is a head and its document: hero, body and colophon is the whole of it, not a landing strip */
@@ -602,7 +608,7 @@ a:hover { color: var(--color-accent); }
 .part dt, .part dd { margin: 0; }
 .part-yr { font-family: var(--font-display-2); text-transform: uppercase; line-height: 1; font-size: var(--text-xl); }
 .part-what { font-weight: 600; font-size: var(--text-lg); line-height: 1.3; color: var(--color-ink); }
-.part-note { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); }
+.part-note { font-size: var(--text-sm); font-weight: 500; color: var(--color-muted); text-align: right; }
 .part--now .part-yr, .part--now .part-what { color: var(--color-ink-red); }
 .band--ink .part-what { color: var(--color-deep-ink); }
 .band--ink .part--now .part-yr, .band--ink .part--now .part-what { color: var(--color-accent-on-ink); }
@@ -656,18 +662,24 @@ a:hover { color: var(--color-accent); }
 .prose .lead { font-size: var(--text-lead); line-height: 1.45; max-width: 68ch; }
 .prose h2 {
   font-family: var(--font-display-2); font-weight: 400; text-transform: uppercase;
-  font-size: var(--text-head-doc); line-height: 1; letter-spacing: 0; max-width: 22ch;
+  font-size: var(--text-2xl); line-height: 1.1; letter-spacing: 0; max-width: 30ch;
   color: var(--color-ink-red);
-  margin-top: var(--space-3xl); padding-top: var(--space-lg);
-  border-top: var(--rule-bar) solid var(--color-ink);
+  margin-top: var(--space-2xl); padding-top: var(--space-md);
+  border-top: var(--rule-hair) solid var(--color-rule);
 }
 .prose h2:first-child { margin-top: 0; }
 .prose ul { padding-left: 0; list-style: none; margin-top: var(--space-lg); }
 .prose li { padding-block: var(--space-md); border-top: var(--rule-hair) solid var(--color-rule); line-height: 1.6; max-width: 72ch; }
 .doc .prose .lead, .doc .prose .fine-print { max-width: none; }
 .prose .fine-print { font-size: var(--text-sm); color: var(--color-muted); line-height: 1.6; max-width: 72ch; }
-.prose .founder-photo { max-width: 420px; }
+.prose .founder-photo {
+  max-width: none; margin-inline: 0;
+  border: var(--rule-frame) solid var(--color-ink);
+  box-shadow: inset 0 0 0 3px var(--color-paper), inset 0 0 0 4px var(--color-ink);
+  background: var(--color-paper); padding: var(--space-xs);
+}
 .prose .founder-photo img { width: 100%; }
+.prose .founder-photo figcaption { padding-top: var(--space-sm); }
 
 /* ---------- the gallery */
 .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); margin-top: var(--space-2xl); }
@@ -676,6 +688,9 @@ a:hover { color: var(--color-accent); }
    ratio and the picture fills it, keeping each image's own object-position */
 .g-img { width: 100%; aspect-ratio: 4 / 3; overflow: hidden; }
 .g-img img { width: 100%; height: 100%; object-fit: cover; }
+/* A 4:3 crop of a standing portrait centres on the chest and takes the head off.
+   Bias the default up; the images that carry their own object-position win. */
+.g-img img, .plate img { object-position: 50% 25%; }
 .g-item figcaption { padding-top: var(--space-sm); }
 /* the content writes captions as <b>label</b><span>fact</span>, both inline,
    so they need to be set as two lines or they read as one run-on word */
@@ -684,6 +699,7 @@ figcaption > span { display: block; margin-top: var(--space-2xs); }
 
 /* ---------- contact */
 .cgrid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); margin-top: var(--space-2xl); align-items: start; }
+.cform, .cside { border-top: var(--rule-bar) solid var(--color-ink); padding-top: var(--space-lg); }
 .cform { display: flex; flex-direction: column; gap: var(--space-lg); }
 .cform h2 { margin-bottom: var(--space-sm); }
 .frow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); }
@@ -703,12 +719,12 @@ figcaption > span { display: block; margin-top: var(--space-2xs); }
 
 /* ---------- colophon */
 .colophon { background: var(--color-paper-2); padding-block: var(--section-gap-s) var(--space-2xl); margin-top: 0; }
-.colo-top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: var(--gap-columns); padding-block: var(--space-2xl); }
+.colo-top { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: var(--gap-columns); padding-block: var(--space-2xl); }
 .colo-set { max-width: 46ch; line-height: 1.7; }
-.colo-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--gap-columns); }
+.colo-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap-columns); }
 .fcol ul { list-style: none; margin: var(--space-md) 0 0; padding: 0; }
 .fcol li + li { margin-top: var(--space-xs); }
-.fcol a { font-size: var(--text-sm); text-decoration: none; color: var(--color-ink-2); white-space: nowrap; }
+.fcol a { font-size: var(--text-sm); text-decoration: none; color: var(--color-ink-2); }
 .fcol a:hover { color: var(--color-accent); text-decoration: underline; }
 .fh { font-family: var(--font-display-2); text-transform: uppercase; font-size: var(--text-md); line-height: 1; letter-spacing: 0; max-width: none; }
 .legal { font-size: var(--text-xs); line-height: 1.7; color: var(--color-muted); max-width: 90ch; margin-top: var(--space-lg); }
